@@ -1,0 +1,186 @@
+#include "windows.h"
+#include "stars.h"
+
+stars  ICON stars2.ico
+saturn BITMAP saturn.bmp
+
+#if GERMAN
+
+  rcinclude starsg.dlg
+
+  smenu MENU
+  BEGIN
+    POPUP "&Datei"
+    BEGIN
+      MENUITEM "Konturen &Speichern...",  IDM_KSAVE
+      MENUITEM "Konturen &Laden...",      IDM_KLOAD
+      MENUITEM SEPARATOR
+      MENUITEM "&Drucken",                IDM_PRINT
+      MENUITEM "Dr&ucker einstellen...",  IDM_PRNSETUP
+      MENUITEM SEPARATOR
+      MENUITEM "&Ende",                   IDM_EXIT
+    END
+
+    POPUP "&Bearbeiten"
+    BEGIN
+      MENUITEM "&Kopieren",               IDM_COPY
+      MENUITEM SEPARATOR
+      MENUITEM "&Abfragen",               IDM_QUERY
+      MENUITEM SEPARATOR
+      MENUITEM "&Konturen",               IDM_KONT
+    END
+
+    POPUP "&Anzeige"
+    BEGIN
+      MENUITEM "&130 Grad",               IDM_130
+      MENUITEM "&90  Grad",               IDM_90
+      MENUITEM SEPARATOR
+      MENUITEM "&60  Grad",               IDM_60
+      MENUITEM "&30  Grad",               IDM_30
+      MENUITEM "1&5  Grad",               IDM_15
+    END
+
+    POPUP "&Karte"
+    BEGIN
+      MENUITEM "&Parameter...",           IDM_PARAM
+      MENUITEM "&Hilfsgrößen...",         IDM_HELPERS
+      MENUITEM SEPARATOR
+      MENUITEM "&Sterne" ,                IDM_STAR      , CHECKED
+      MENUITEM "S&onstige Objekte",       IDM_PLANET
+      MENUITEM "&Konturen",               IDM_CONSTEL
+      MENUITEM "Ho&rizontkreis",          IDM_HORIZON   , CHECKED
+      MENUITEM "&N-S-O-W",                IDM_DIRECTION , CHECKED
+      MENUITEM "&Ekliptik",               IDM_ECLIP
+      MENUITEM "Ä&quator",                IDM_EQUAT
+      MENUITEM "&Text",                   IDM_TEXT , CHECKED
+      MENUITEM SEPARATOR
+      MENUITEM "&Zeichnen",               IDM_DRAW
+
+    END
+
+    POPUP "&Hilfe"
+    BEGIN
+      MENUITEM "&Über Stars..."      IDM_ABOUT
+    END
+
+  END
+
+  empty MENU
+  BEGIN
+    MENUITEM "&Datei",          IDM_NONE, GRAYED
+    MENUITEM "&Bearbeiten",     IDM_NONE, GRAYED
+    MENUITEM "&Karte",          IDM_NONE, GRAYED
+    MENUITEM "&Hilfe",          IDM_NONE, GRAYED
+  END
+
+  STRINGTABLE
+    BEGIN
+      IDS_FILENOTFOUND, "Datei %s nicht gefunden."
+      IDS_READ,         "Fehler beim Lesen von %s."
+      IDS_META,         "Kann Metafile %s nicht öffnen"
+      IDS_NODRIVER,     "Kann Druckertreiber %s nicht laden."
+
+      IDS_ALLOC,        "Zu wenig Speicher."
+      IDS_FATAL,        "Fataler Fehler. Programm kann nicht ausgeführt werden."
+      IDS_NOPRINTER,    "Kein Drucker installiert."
+      IDS_NOPRINT,      "Kann Karte nicht drucken."
+      IDS_NOSETUP,      "Einstellung nicht möglich."
+      IDS_BAND,         "Druck nicht möglich (Banding)"
+      IDS_NBAND,        "Fehler beim Druck (Banding)"
+
+      IDS_ETIME        ,"Falsche Zeiteingabe."
+      IDS_EDATE        ,"Falsche Datumseingabe"
+      IDS_ESECTOR      ,"Unerlaubte Größe des Himmelsausschnittes"
+      IDS_ELAT         ,"Unerlaubte geog. Breite"
+      IDS_ELON         ,"Unerlaubte geog. Länge"
+      IDS_ELONZ        ,"Unerlaubte geog. Länge des Zeitzonenmeridians"
+      IDS_EMAGMAS      ,"Pixel-Gröáe nur von 1 bis 50 erlaubt"
+      IDS_EMINMAS      ,"virt. Magnitudo von 1 bis 50 erlaubt"
+      IDS_ESTACKFUL    ,"Linien-Stack ist voll. Zeichnen Sie die Karte neu!"
+      IDS_NOSELECTION  ,"Sie müssen eine Auswahl treffen!"
+      IDS_EFILENAME    ,"Ungültiger Dateiname (max. 8 Zeichen)!"
+
+      IDS_FILEEXIST    ,"Datei existiert, Überschreiben erwünscht ?"
+    END
+
+#elif ENGLISH
+
+  rcinclude starse.dlg
+
+  smenu MENU
+  BEGIN
+    POPUP "&File"
+    BEGIN
+      MENUITEM "&Print",                  IDM_PRINT
+      MENUITEM "Pr&inter setup...",       IDM_PRNSETUP
+      MENUITEM SEPARATOR
+      MENUITEM "&Quit",                   IDM_EXIT
+    END
+
+    POPUP "&Edit"
+    BEGIN
+      MENUITEM "&Copy",                   IDM_COPY
+    END
+
+    POPUP "&Chart"
+    BEGIN
+      MENUITEM "&Settings...",            IDM_PARAM
+      MENUITEM "&View variables...",      IDM_HELPERS
+      MENUITEM SEPARATOR
+      MENUITEM "&Stars"  ,                IDM_STAR      , CHECKED
+      MENUITEM "&Other objects",          IDM_PLANET
+      MENUITEM "&Constellations",         IDM_CONSTEL
+      MENUITEM "&Horizon",                IDM_HORIZON   , CHECKED
+      MENUITEM "&N-S-E-W",                IDM_DIRECTION , CHECKED
+      MENUITEM SEPARATOR
+      MENUITEM "&Draw",                   IDM_DRAW
+    END
+
+    POPUP "C&ontents"
+    BEGIN
+    END
+
+    POPUP "&Help"
+    BEGIN
+      MENUITEM "&About Stars..."     IDM_ABOUT
+    END
+
+  END
+
+  empty MENU
+  BEGIN
+    MENUITEM "&File",           IDM_NONE, GRAYED
+    MENUITEM "&Edit",           IDM_NONE, GRAYED
+    MENUITEM "&Chart",          IDM_NONE, GRAYED
+    MENUITEM "&Help",           IDM_NONE, GRAYED
+  END
+
+  STRINGTABLE
+    BEGIN
+      IDS_FILENOTFOUND, "File %s not found."
+      IDS_READ,         "Read Error %s."
+      IDS_META,         "Cannot create metafile %s."
+      IDS_NODRIVER,     "Cannot load driver %s."
+
+      IDS_ALLOC,        "Memory allocation error."
+      IDS_FATAL,        "Fatal error. Execution aborted."
+      IDS_NOPRINTER,    "No printer installed."
+      IDS_NOPRINT,      "Cannot print."
+      IDS_NOSETUP,      "Cannot setup printer."
+      IDS_BAND,         "No printing possible (banding)"
+      IDS_NBAND,        "Error during printing (banding)"
+
+      IDS_ETIME        ,"Invalid time. (hh.mm.ss)"
+      IDS_EDATE        ,"Invalid date. (dd.mm.yy)"
+      IDS_ESECTOR      ,"Invalid viewing sector size (0 to 180)"
+      IDS_ELAT         ,"Latitude out of range (-90 to 90)"
+      IDS_ELON         ,"Longitude out of range (-180 to 180 or 0 to 360)"
+      IDS_ELONZ        ,"Longitude of time zone meridian out of range"
+      IDS_EMAGMAS      ,"Size in pixel out of range (1..50)"
+      IDS_EMINMAS      ,"Minimum physical size starts at: 1...50"
+
+      IDS_STACKFUL     ,"Minimum physical size starts at: 1...50"
+    END
+
+#endif
+

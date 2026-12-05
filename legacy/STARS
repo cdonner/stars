@@ -1,0 +1,16 @@
+stars.res: stars.rc stars.h stars.ico starse.dlg starsg.dlg abacus.cur
+        rc -r stars.rc
+
+stars.obj: stars.c stars.h stars
+        cl -c -AS -Gsw -Od  -Zi  stars.c
+#       cl -c -AS -Gsw -Oas -Zpe stars.c
+
+stars.exe: stars.obj stars.def
+      link /NOD /CO /map stars, , , libw slibcew, stars.def
+#     link /NOD /align:16 stars,,, libw slibcew, stars.def
+        rc stars.res
+#   mapsym stars
+
+stars.exe: stars.res
+        rc stars.res
+

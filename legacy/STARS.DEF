@@ -1,0 +1,31 @@
+;module-definition file for stars -- used by link4.exe
+
+NAME    stars       ; application's module name
+
+DESCRIPTION 'Stars Microsoft Windows Application'
+
+EXETYPE      WINDOWS
+
+STUB    'WINSTUB.EXE' ; Generates error message if application
+                      ; is run without Windows
+
+CODE         PRELOAD MOVEABLE
+
+;DATA must be MULTIPLE if program can be invoked more than once
+
+DATA         PRELOAD MOVEABLE
+
+HEAPSIZE  12000
+STACKSIZE 12000
+
+; All functions that will be called by any Windows routine
+; MUST be exported.
+
+EXPORTS
+    starsWndProc     @1  ; name of window processing function
+    About            @2  ; name of "About" processing function
+    ParamDlg         @3  ; Dialog
+    AbortDlg         @4  ; called so user can abort print function
+    AbortProc        @5  ; Processes messages intended for abort box
+    DebugDlg         @6  ;
+

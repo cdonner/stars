@@ -1,0 +1,3713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Map by Date and Location: Free Printable Sky Chart</title>
+<meta name="description" content="See the night sky for any date, time and place: the night you were born, an anniversary, or tonight. A free, printable star map with constellations and planets.">
+<link rel="canonical" href="https://heeroz.com/stars/">
+<meta name="theme-color" content="#0a0a1a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="heeroz">
+<meta property="og:title" content="Stars: the night sky for any date and place">
+<meta property="og:description" content="What did the sky look like the night you were born? A free, interactive and printable star map for any date, time and location. Born as a 1989 star atlas at TU Wien.">
+<meta property="og:url" content="https://heeroz.com/stars/">
+<meta property="og:image" content="https://heeroz.com/assets/stars.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Stars: an all-sky chart showing constellations, named stars and planets">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Stars",
+ "alternateName": "Stars star map",
+ "url": "https://heeroz.com/stars/",
+ "description": "See the night sky for any date, time and place: the night you were born, an anniversary, or tonight. A free, printable star map with constellations and planets.",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "Any (web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "image": "https://heeroz.com/assets/stars.jpg",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "featureList": [
+  "Star map for any date, time and location from 1950 to 2049",
+  "Over 9,000 stars from the Yale Bright Star Catalogue",
+  "Constellation lines and names",
+  "Sun, Moon and planets",
+  "110 Messier deep-sky objects",
+  "Printable white-background chart",
+  "Shareable links that reproduce an exact view",
+  "Animation through time",
+  "Live mode on phones: GPS and compass show the sky the phone is pointed at"
+ ],
+ "author": {
+  "@type": "Person",
+  "name": "Christian Donner"
+ },
+ "subjectOf": {
+  "@type": "BlogPosting",
+  "headline": "Stars: From a 64k Data Segment to the Browser",
+  "url": "https://cdonner.com/stars-from-a-64k-data-segment-to-the-browser.htm"
+ }
+}
+</script>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "react/jsx-runtime": "./react-jsx-runtime.js",
+    "react/jsx-dev-runtime": "./react-jsx-runtime.js"
+  }
+}
+</script>
+<script crossorigin src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0a0a1a; color: #e0e0e0; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: hidden; height: 100vh; }
+#root { height: 100vh; display: flex; flex-direction: column; }
+
+/* Toolbar */
+.toolbar { background: #1a1a2e; border-bottom: 1px solid #333; display: flex; align-items: center; padding: 0 8px; height: 36px; flex-shrink: 0; gap: 2px; }
+.toolbar button, .toolbar select { background: #252540; color: #ccc; border: 1px solid #444; border-radius: 3px; padding: 3px 10px; font-size: 12px; cursor: pointer; height: 26px; }
+.toolbar button:hover { background: #353560; }
+.toolbar button.active { background: #4a4a8a; color: #fff; border-color: #6a6aaa; }
+.toolbar .sep { width: 1px; height: 20px; background: #444; margin: 0 4px; }
+.toolbar .group { display: flex; align-items: center; gap: 2px; }
+.toolbar label { font-size: 11px; color: #999; margin-right: 2px; }
+
+/* Main area */
+.main-area { flex: 1; display: flex; overflow: hidden; }
+.canvas-container { flex: 1; position: relative; background: #000; }
+.canvas-container > canvas:first-child { display: block; width: 100%; height: 100%; }
+
+/* Side Panel */
+.side-panel { width: 280px; background: #111128; border-left: 1px solid #333; overflow-y: auto; flex-shrink: 0; }
+.side-panel.hidden { display: none; }
+.panel-section { padding: 12px; border-bottom: 1px solid #2a2a4a; }
+.panel-section h3 { font-size: 13px; color: #8888cc; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.panel-section label { display: block; font-size: 12px; margin-bottom: 2px; color: #aaa; }
+.panel-section input[type="number"], .panel-section input[type="text"], .panel-section select {
+  width: 100%; background: #1a1a30; color: #ddd; border: 1px solid #444; border-radius: 3px;
+  padding: 4px 6px; font-size: 12px; margin-bottom: 6px;
+}
+.panel-section input[type="number"]:focus, .panel-section input[type="text"]:focus {
+  outline: none; border-color: #6a6aaa;
+}
+.field-row { display: flex; gap: 6px; }
+.panel-section input[type="range"] { width: 100%; accent-color: #7a7ad0; }
+.range-val { float: right; color: #ddd; font-variant-numeric: tabular-nums; }
+.star-scale { display: block; margin: 4px 0 10px; border-radius: 4px; }
+.field-row > div { flex: 1; }
+.slider-field { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.slider-field input[type="range"] { flex: 1; }
+.panel-section .slider-field input[type="number"] { width: 64px; flex: none; margin-bottom: 0; }
+.panel-section button { background: #3a3a6a; color: #ddd; border: 1px solid #555; border-radius: 3px; padding: 5px 12px; cursor: pointer; font-size: 12px; width: 100%; margin-top: 4px; }
+.panel-section button:hover { background: #4a4a8a; }
+.panel-section button:disabled { opacity: 0.4; cursor: default; }
+
+/* Star info */
+.star-info { font-size: 12px; }
+.star-info .info-row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid #1a1a30; }
+.star-info .info-label { color: #888; }
+.star-info .info-value { color: #aaccff; }
+
+/* Constellation editor */
+.contour-status { font-size: 11px; padding: 4px 8px; border-radius: 3px; margin-top: 6px; }
+.contour-status.add { background: #1a3a1a; color: #6f6; }
+.contour-status.del { background: #3a1a1a; color: #f66; }
+
+/* FOV buttons */
+.fov-group { display: flex; gap: 2px; }
+.fov-group button { min-width: 34px; }
+
+/* Toolbar dropdowns */
+.dropdown { position: relative; display: inline-block; }
+.dropdown > button { display: inline-flex; align-items: center; gap: 4px; }
+.dropdown .caret { font-size: 9px; opacity: 0.7; }
+.dropdown-menu {
+  position: absolute; top: 30px; left: 0; z-index: 60;
+  background: #1a1a2e; border: 1px solid #555; border-radius: 4px;
+  padding: 5px; min-width: 170px;
+  display: flex; flex-direction: column; gap: 2px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+}
+.dropdown-menu button { width: 100%; text-align: left; height: 24px; }
+.dropdown-menu .menu-toggle { display: flex; align-items: center; gap: 6px; }
+.dropdown-menu .menu-toggle .check { display: inline-block; width: 12px; text-align: center; color: #6f6; font-weight: bold; }
+.dropdown-menu .menu-sep { height: 1px; background: #444; margin: 4px 0; }
+.dropdown-menu .menu-row { display: flex; align-items: center; gap: 6px; padding: 2px; }
+.dropdown-menu .menu-row label { font-size: 11px; color: #999; margin: 0; }
+.dropdown-menu .menu-row select { flex: 1; background: #222; color: #ccc; border: 1px solid #555; border-radius: 3px; font-size: 11px; padding: 2px; }
+
+/* Status bar */
+.status-bar { height: 22px; background: #1a1a2e; border-top: 1px solid #333; padding: 0 10px; display: flex; align-items: center; font-size: 11px; color: #777; flex-shrink: 0; gap: 16px; }
+
+/* Loading */
+.loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; z-index: 100; }
+.loading-text { color: #6688cc; font-size: 18px; }
+.loading .subtitle { color: #556; font-size: 12px; margin-top: 8px; }
+
+/* About overlay */
+.about-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 200; }
+.about-box { background: #1a1a30; border: 1px solid #444; border-radius: 8px; padding: 24px; max-width: 400px; text-align: center; }
+.about-box h2 { color: #8888cc; margin-bottom: 12px; }
+.about-box p { font-size: 13px; color: #aaa; margin-bottom: 6px; }
+.about-box button { margin-top: 16px; }
+
+/* Constellation file selector */
+.const-file-list { max-height: 120px; overflow-y: auto; }
+.const-file-list button { display: block; width: 100%; text-align: left; margin: 2px 0; padding: 4px 8px; }
+
+/* Short notice when a drag isn't allowed in the current mode */
+.view-toast { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 45;
+  max-width: min(440px, calc(100% - 24px)); background: rgba(26,26,46,0.95); color: #eee;
+  border: 1px solid #6a6aaa; border-radius: 8px; padding: 10px 14px; font-size: 13px; line-height: 1.4;
+  text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.6); pointer-events: none; }
+
+/* Live Sky control (touch devices with orientation sensors) */
+.live-bar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 40;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; max-width: calc(100% - 24px); }
+.live-bar .seg { pointer-events: auto; display: flex; background: rgba(26,26,46,0.92); border: 1px solid #555;
+  border-radius: 22px; padding: 3px; box-shadow: 0 4px 14px rgba(0,0,0,0.6); }
+.live-bar .seg button { background: transparent; color: #bbb; border: 0; border-radius: 18px; padding: 9px 24px; font-size: 15px; cursor: pointer; }
+.live-bar .seg button.on { background: #4a4a8a; color: #fff; }
+.live-info, .live-msg { font-size: 12px; color: #ddd; background: rgba(0,0,0,0.6); padding: 3px 10px; border-radius: 10px; text-align: center; }
+.live-msg { color: #ffcc55; }
+
+/* Desktop: the menu toggle and sheet header only exist on phones */
+.toolbar-groups { display: flex; align-items: center; gap: 2px; }
+.menu-btn, .sheet-header, .toolbar .mobile-stop { display: none; }
+.canvas-container > canvas:first-child { touch-action: none; }
+
+/* ============================================================
+   Phones / narrow screens
+   - toolbar collapses into a "Menu" button that opens a stacked menu
+   - side panel floats over the chart as a bottom sheet, so the chart
+     keeps its full size whether or not a panel is open
+   ============================================================ */
+@media (max-width: 760px) {
+  body, #root { height: 100vh; height: 100dvh; }
+
+  .toolbar { height: 44px; padding: 0 8px; position: relative; z-index: 70; }
+  .toolbar .menu-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; font-size: 14px; }
+  .toolbar .mobile-stop { display: inline-flex; align-items: center; height: 34px; margin-left: auto; font-size: 14px; }
+  .toolbar-groups {
+    display: none;
+    position: absolute; top: 44px; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0;
+    background: #1a1a2e; border-bottom: 1px solid #444;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.7);
+    max-height: calc(100dvh - 44px); overflow-y: auto;
+    padding: 6px 12px 12px;
+  }
+  .toolbar-groups.open { display: flex; }
+  .toolbar .group { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 0; border-bottom: 1px solid #2a2a4a; }
+  .toolbar .group:last-child { border-bottom: none; }
+  .toolbar .sep { display: none; }
+  .toolbar-groups button, .toolbar-groups select { width: 100%; height: 42px; font-size: 15px; text-align: left; padding: 0 14px; }
+  .toolbar-groups .group > .mobile-hide { display: none; }
+  .dropdown { display: block; }
+  .dropdown > button { justify-content: space-between; }
+  .dropdown-menu { position: static; box-shadow: none; margin-top: 6px; min-width: 0; padding: 6px; gap: 4px; }
+  .dropdown-menu button { height: 40px; }
+  .dropdown-menu .menu-row select { height: 38px; font-size: 15px; }
+
+  .main-area { position: relative; }
+  .side-panel {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 50;
+    width: auto; max-height: 55%;
+    border-left: none; border-top: 1px solid #555; border-radius: 12px 12px 0 0;
+    box-shadow: 0 -8px 24px rgba(0,0,0,0.7);
+    background: rgba(17,17,40,0.97);
+  }
+  .sheet-header {
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 1;
+    padding: 8px 12px; background: #1a1a2e; border-bottom: 1px solid #2a2a4a;
+  }
+  .sheet-header .grip { width: 40px; height: 4px; border-radius: 2px; background: #555; }
+  .sheet-header button { background: #252540; color: #ccc; border: 1px solid #444; border-radius: 4px; padding: 6px 14px; font-size: 14px; }
+
+  /* Bigger touch targets + 16px inputs (stops iOS zoom-on-focus) */
+  .panel-section input[type="number"], .panel-section input[type="text"], .panel-section select { font-size: 16px; padding: 8px; }
+  .panel-section button { padding: 10px 12px; font-size: 14px; }
+  .panel-section label, .star-info { font-size: 14px; }
+
+  .status-bar { overflow-x: auto; white-space: nowrap; gap: 12px; }
+  .about-box { max-width: calc(100vw - 32px) !important; margin: 0 16px; max-height: 85dvh; overflow-y: auto; }
+}
+
+/* Text shown until the app mounts (React replaces #root's contents).
+   Doubles as a loading splash and as crawlable text for search engines. */
+.seo-intro { margin: auto; max-width: 560px; padding: 32px 16px; text-align: center; color: #99a; line-height: 1.55;
+  /* Invisible on a normal load (the app replaces it within a second);
+     fades in only if loading is slow or JavaScript is off. */
+  opacity: 0; animation: seo-intro-in 0.5s ease 1.5s forwards; }
+@keyframes seo-intro-in { to { opacity: 1; } }
+.seo-intro h1 { color: #8888cc; font-size: 22px; font-weight: 500; margin-bottom: 12px; }
+.seo-intro p { font-size: 14px; margin-bottom: 10px; }
+.seo-intro ul { text-align: left; font-size: 14px; margin: 0 0 12px 20px; }
+.seo-intro a { color: #aaccff; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="seo-intro">
+    <h1>Star map for any date and location</h1>
+    <p>Stars shows what the night sky looked like, or will look like, from any place on Earth at any date and time: the night you were born, a wedding anniversary, or simply tonight from your own backyard. It is a free, interactive star chart that runs in your browser.</p>
+    <ul>
+      <li>Over 9,000 stars from the Yale Bright Star Catalogue, with constellation lines and names</li>
+      <li>The Sun, Moon and planets, plus the 110 Messier deep-sky objects</li>
+      <li>Any latitude and longitude, any date from 1950 to 2049</li>
+      <li>Zoom from the whole sky down to half a degree, or animate the sky through the night</li>
+      <li>Print a clean star chart on white paper, or share a link that opens exactly the same view</li>
+      <li>On a phone, tap Live and hold it up: GPS and the compass show the stars in front of you, as they are right now</li>
+    </ul>
+    <p>Try it: <a href="https://heeroz.com/stars/?geob=29.76&geol=95.37&geolzone=75&tag=20&mon=7&jar=69&std=21&min=56">the sky over Houston on the night of the Moon landing, 20 July 1969</a>, or <a href="https://heeroz.com/stars/?geob=40.76&geol=73.99&geolzone=75&tag=1&mon=1&jar=0&std=0&min=0">midnight over Times Square on 1 January 2000</a>.</p>
+    <p>Stars began as a Windows program written in C around 1989 for Prof. Gerhard Fasching at the Technische Universit&auml;t Wien. Read the story: <a href="https://cdonner.com/stars-from-a-64k-data-segment-to-the-browser.htm">Stars: From a 64k Data Segment to the Browser</a>.</p>
+    <noscript><p>Stars needs JavaScript to draw the chart.</p></noscript>
+  </div>
+</div>
+
+<script type="text/babel" data-type="module">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ============================================================
+// Constants (from STARS.H / STARS.C)
+// ============================================================
+const PI = Math.PI;
+const DECLEH = 0.00009584;
+const MAGNEH = 0.25;
+
+// Star dot size and brightness. The brightest star (magnitude −1.5, stored as
+// 0) gets the largest dot and the faintest star still shown (the magnitude
+// limit) the smallest, so the full range is used whatever the limit is.
+//   starSize: overall scale (1 = default); starContrast: exponent of the curve,
+//   higher keeps mid-magnitude stars small so the bright ones stand out.
+//   chartPx: the chart's size in CSS pixels; the largest dot grows with it.
+function starScale(storedMag, grenz) {
+  const vis = storedMag - 1.5;
+  return Math.max(0, Math.min(1, (grenz - vis) / (grenz + 1.5)));
+}
+function starRadius(storedMag, p, chartPx, print = false) {
+  const ss = p.starSize > 0 ? p.starSize : 1;
+  const sc = p.starContrast > 0 ? p.starContrast : 1.8;
+  const rMax = (print ? chartPx / 160 : Math.max(2.2, Math.min(8, chartPx / 120))) * ss;
+  const rMin = print ? Math.max(0.6, chartPx / 1400) : 0.6;
+  return rMin + (rMax - rMin) * Math.pow(starScale(storedMag, p.grenz), sc);
+}
+const starBrightness = (storedMag, grenz) => 0.4 + 0.6 * starScale(storedMag, grenz);
+const STRETCH = 5000;
+const STARRECLEN = 5;
+const CONTOURRECLEN = 4;
+const ECLIPTICPOINTS = 120;
+const MAXTOP = 200;
+
+// IAU 88 constellations: [RA in hours, Dec in degrees, abbreviation, name]
+const CONSTELLATIONS = [
+  [0.7,-77,"Oct","Octans"],[0.4,-47,"Phe","Phoenix"],[1.2,-58,"Tuc","Tucana"],
+  [0.7,-30,"Scl","Sculptor"],[1.0,20,"Psc","Pisces"],[1.3,-70,"Hyi","Hydrus"],
+  [0.4,60,"Cas","Cassiopeia"],[1.7,41,"And","Andromeda"],[2.3,90,"UMi","Ursa Minor"],
+  [2.7,-20,"Cet","Cetus"],[2.9,40,"Tri","Triangulum"],[2.9,63,"Cam","Camelopardalis"],
+  [3.0,45,"Per","Perseus"],[3.3,-36,"For","Fornax"],[3.3,-56,"Hor","Horologium"],
+  [3.5,-63,"Ret","Reticulum"],[3.9,-40,"Eri","Eridanus"],[4.0,-31,"Cae","Caelum"],
+  [4.1,-65,"Dor","Dorado"],[4.5,16,"Tau","Taurus"],[4.7,-37,"Col","Columba"],
+  [5.1,-69,"Pic","Pictor"],[5.1,40,"Aur","Auriga"],[5.5,0,"Ori","Orion"],
+  [5.5,-20,"Lep","Lepus"],[5.7,-75,"Men","Mensa"],[6.6,-7,"Mon","Monoceros"],
+  [6.7,22,"Gem","Gemini"],[6.8,-53,"Car","Carina"],[6.8,-37,"Pup","Puppis"],
+  [7.0,32,"Lyn","Lynx"],[7.3,-55,"Vol","Volans"],[7.0,5,"CMi","Canis Minor"],
+  [6.8,-25,"CMa","Canis Major"],[8.2,-28,"Pyx","Pyxis"],[9.0,50,"UMa","Ursa Major"],
+  [9.0,-15,"Hya","Hydra"],[9.3,-60,"Vel","Vela"],[10.0,15,"Leo","Leo"],
+  [10.0,-35,"Ant","Antlia"],[10.5,35,"LMi","Leo Minor"],[10.7,-65,"Cha","Chamaeleon"],
+  [11.0,-45,"Cen","Centaurus"],[11.2,7,"Sex","Sextans"],[11.3,20,"Com","Coma Berenices"],
+  [12.0,-20,"Crv","Corvus"],[12.0,-15,"Crt","Crater"],[12.4,-65,"Mus","Musca"],
+  [12.5,45,"CVn","Canes Venatici"],[13.0,30,"Boo","Bootes"],[13.5,-55,"Cir","Circinus"],
+  [13.5,10,"Vir","Virgo"],[14.0,-42,"Lup","Lupus"],[14.7,30,"CrB","Corona Borealis"],
+  [14.7,-50,"Nor","Norma"],[15.2,-25,"Lib","Libra"],[15.5,47,"Dra","Draco"],
+  [15.8,-58,"TrA","Triangulum Australe"],[16.5,-30,"Sco","Scorpius"],
+  [16.0,10,"Her","Hercules"],[16.0,40,"Her","Hercules"],
+  [16.9,46,"Her","Hercules"],[16.5,-75,"Aps","Apus"],
+  [17.0,-45,"Ara","Ara"],[17.4,3,"Oph","Ophiuchus"],[17.8,28,"Her","Hercules"],
+  [18.5,-28,"Sgr","Sagittarius"],[18.5,-35,"CrA","Corona Australis"],
+  [18.8,5,"Sct","Scutum"],[18.5,33,"Lyr","Lyra"],[19.0,-42,"Tel","Telescopium"],
+  [19.7,20,"Sge","Sagitta"],[19.8,45,"Cyg","Cygnus"],[19.7,-60,"Pav","Pavo"],
+  [20.0,8,"Aql","Aquila"],[20.5,10,"Del","Delphinus"],[20.5,-55,"Ind","Indus"],
+  [20.8,5,"Equ","Equuleus"],[21.0,-65,"Oct","Octans"],
+  [21.5,-45,"Mic","Microscopium"],[21.5,-33,"PsA","Piscis Austrinus"],
+  [21.8,-50,"Gru","Grus"],[22.0,15,"Peg","Pegasus"],
+  [22.2,-82,"Oct","Octans"],[22.5,10,"Aqr","Aquarius"],
+  [23.0,65,"Cep","Cepheus"],[23.3,-15,"Aqr","Aquarius"],
+  [23.5,45,"Lac","Lacerta"],
+];
+
+// ============================================================
+// Messier catalogue (110 objects, epoch J2000)
+//   [number, RA hours, Dec degrees, visual magnitude, type, common name?]
+//   types: oc=open cluster, gc=globular cluster, ga=galaxy,
+//          pn=planetary nebula, dn=diffuse nebula, snr=supernova remnant,
+//          ds=double star
+//   Positions from the Fourmilab MESSIER CATALOGUE (epoch 2000.0); spot-checked
+//   against known J2000 coordinates to well under an arcminute.
+// ============================================================
+const MESSIER = [
+  [1,5.575,22.017,8.2,'snr','Crab Nebula'],
+  [2,21.5583,0.817,6.5,'gc'],
+  [3,13.7033,28.383,6.4,'gc'],
+  [4,16.3933,-26.533,5.9,'gc'],
+  [5,15.31,2.083,5.8,'gc'],
+  [6,17.6683,-32.217,4.2,'oc','Butterfly Cluster'],
+  [7,17.8983,-34.817,3.3,'oc'],
+  [8,18.0633,-24.383,6.8,'dn','Lagoon Nebula'],
+  [9,17.32,-18.517,7.9,'gc'],
+  [10,16.9517,-4.1,6.6,'gc'],
+  [11,18.8517,-6.267,5.8,'oc','Wild Duck Cluster'],
+  [12,16.7867,-1.95,6.6,'gc'],
+  [13,16.695,36.467,5.9,'gc','Hercules Cluster'],
+  [14,17.6267,-3.25,7.6,'gc'],
+  [15,21.5,12.167,6.4,'gc'],
+  [16,18.3133,-13.783,6.4,'dn','Eagle Nebula'],
+  [17,18.3467,-16.183,7.5,'dn','Omega Nebula'],
+  [18,18.3317,-17.133,6.9,'oc'],
+  [19,17.0433,-26.267,7.2,'gc'],
+  [20,18.0433,-23.033,9,'dn','Trifid Nebula'],
+  [21,18.0767,-22.5,5.9,'oc'],
+  [22,18.6067,-23.9,5.1,'gc'],
+  [23,17.9467,-19.017,5.5,'oc'],
+  [24,18.2817,-18.483,4.6,'oc'],
+  [25,18.5267,-19.25,4.6,'oc'],
+  [26,18.7533,-9.4,8,'oc'],
+  [27,19.9933,22.717,7.6,'pn','Dumbbell Nebula'],
+  [28,18.4083,-24.867,6.9,'gc'],
+  [29,20.3983,38.533,6.6,'oc'],
+  [30,21.6733,-23.183,7.5,'gc'],
+  [31,0.7117,41.267,4.8,'ga','Andromeda Galaxy'],
+  [32,0.7117,40.867,8.7,'ga'],
+  [33,1.565,30.65,6.3,'ga','Triangulum Galaxy'],
+  [34,2.7,42.783,5.5,'oc'],
+  [35,6.1483,24.333,5.3,'oc'],
+  [36,5.6017,34.133,6,'oc'],
+  [37,5.8733,32.55,5.6,'oc'],
+  [38,5.4783,35.833,6.4,'oc'],
+  [39,21.5367,48.433,4.6,'oc'],
+  [40,12.3733,58.083,9.1,'ds'],
+  [41,6.7833,-20.733,4.6,'oc'],
+  [42,5.59,-5.45,2.9,'dn','Orion Nebula'],
+  [43,5.5933,-5.267,6.9,'dn'],
+  [44,8.6683,19.983,3.1,'oc','Beehive Cluster'],
+  [45,3.7833,24.117,1.2,'oc','Pleiades'],
+  [46,7.6967,-14.817,6.1,'oc'],
+  [47,7.61,-14.5,4.5,'oc'],
+  [48,8.23,-5.8,5.8,'oc'],
+  [49,12.4967,8,8.4,'ga'],
+  [50,7.0533,-8.333,5.9,'oc'],
+  [51,13.4983,47.2,8.4,'ga','Whirlpool Galaxy'],
+  [52,23.4033,61.583,6.9,'oc'],
+  [53,13.215,18.167,7.7,'gc'],
+  [54,18.9183,-30.483,7.7,'gc'],
+  [55,19.6667,-30.967,7,'gc'],
+  [56,19.2767,30.183,8.3,'gc'],
+  [57,18.8933,33.033,9.3,'pn','Ring Nebula'],
+  [58,12.6283,11.817,9.8,'ga'],
+  [59,12.7,11.65,9.8,'ga'],
+  [60,12.7283,11.55,8.8,'ga'],
+  [61,12.365,4.467,9.7,'ga'],
+  [62,17.02,-30.117,6.6,'gc'],
+  [63,13.2633,42.033,8.6,'ga','Sunflower Galaxy'],
+  [64,12.945,21.683,8.5,'ga','Black Eye Galaxy'],
+  [65,11.315,13.083,9.3,'ga'],
+  [66,11.3367,12.983,9,'ga'],
+  [67,8.84,11.817,6.9,'oc'],
+  [68,12.6583,-26.75,8.2,'gc'],
+  [69,18.5233,-32.35,7.7,'gc'],
+  [70,18.72,-32.3,8.1,'gc'],
+  [71,19.8967,18.783,8.3,'gc'],
+  [72,20.8917,-12.533,9.4,'gc'],
+  [73,20.9817,-12.633,9,'oc'],
+  [74,1.6117,15.783,9.2,'ga'],
+  [75,20.1017,-21.917,8.6,'gc'],
+  [76,1.7067,51.567,12.2,'pn','Little Dumbbell'],
+  [77,2.7117,0.017,8.9,'ga'],
+  [78,5.7783,0.05,10.5,'dn'],
+  [79,5.4083,-24.55,8.4,'gc'],
+  [80,16.2833,-22.983,7.2,'gc'],
+  [81,9.9267,69.067,6.9,'ga','Bode\'s Galaxy'],
+  [82,9.93,69.683,8.4,'ga','Cigar Galaxy'],
+  [83,13.6167,-29.867,8.2,'ga'],
+  [84,12.4183,12.883,9.3,'ga'],
+  [85,12.4233,18.183,9.3,'ga'],
+  [86,12.4367,12.95,9.2,'ga'],
+  [87,12.5133,12.4,8.6,'ga'],
+  [88,12.5333,14.417,9.5,'ga'],
+  [89,12.595,12.55,9.8,'ga'],
+  [90,12.6133,13.167,9.5,'ga'],
+  [91,12.59,14.5,10.2,'ga'],
+  [92,17.285,43.133,6.5,'gc'],
+  [93,7.7433,-23.867,6.2,'oc'],
+  [94,12.8483,41.117,8.2,'ga'],
+  [95,10.7333,11.7,9.7,'ga'],
+  [96,10.78,11.817,9.1,'ga'],
+  [97,11.2467,55.017,12,'pn','Owl Nebula'],
+  [98,12.23,14.9,10.1,'ga'],
+  [99,12.3133,14.417,9.8,'ga'],
+  [100,12.3817,15.817,9.4,'ga'],
+  [101,14.0533,54.35,7.7,'ga','Pinwheel Galaxy'],
+  [102,14.0533,54.35,7.7,'ga'],
+  [103,1.5533,60.7,7.4,'oc'],
+  [104,12.6667,-11.617,8.3,'ga','Sombrero Galaxy'],
+  [105,10.7967,12.583,9.2,'ga'],
+  [106,12.3167,47.3,8.3,'ga'],
+  [107,16.5417,-13.05,8.1,'gc'],
+  [108,11.1917,55.667,10.1,'ga'],
+  [109,11.96,53.383,9.8,'ga'],
+  [110,0.6733,41.683,9.4,'ga'],
+];
+
+const MESSIER_TYPE_LABEL = {
+  oc: 'Open cluster', gc: 'Globular cluster', ga: 'Galaxy',
+  pn: 'Planetary nebula', dn: 'Diffuse nebula', snr: 'Supernova remnant',
+  ds: 'Double star',
+};
+
+// Conventional star-atlas symbols, so object class is readable at a glance.
+function drawDsoGlyph(ctx, x, y, r, type, ls) {
+  switch (type) {
+    case 'oc':                                   // open cluster: dashed circle
+      ctx.setLineDash([2 * ls, 2 * ls]);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.stroke();
+      ctx.setLineDash([]);
+      break;
+    case 'gc':                                   // globular cluster: circle + cross
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
+      ctx.moveTo(x, y - r); ctx.lineTo(x, y + r);
+      ctx.stroke();
+      break;
+    case 'ga':                                   // galaxy: ellipse
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * 1.4, r * 0.7, 0, 0, 2 * PI);
+      ctx.stroke();
+      break;
+    case 'pn':                                   // planetary nebula: circle + 4 ticks
+      ctx.beginPath(); ctx.arc(x, y, r * 0.7, 0, 2 * PI); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - r * 1.35, y); ctx.lineTo(x - r * 0.7, y);
+      ctx.moveTo(x + r * 0.7, y);  ctx.lineTo(x + r * 1.35, y);
+      ctx.moveTo(x, y - r * 1.35); ctx.lineTo(x, y - r * 0.7);
+      ctx.moveTo(x, y + r * 0.7);  ctx.lineTo(x, y + r * 1.35);
+      ctx.stroke();
+      break;
+    case 'ds':                                   // double star: two dots
+      ctx.beginPath(); ctx.arc(x - r * 0.5, y, r * 0.32, 0, 2 * PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + r * 0.5, y, r * 0.32, 0, 2 * PI); ctx.fill();
+      break;
+    default:                                     // dn, snr: square
+      ctx.strokeRect(x - r, y - r, r * 2, r * 2);
+  }
+}
+
+function dtor(deg) { return deg / 180 * PI; }
+function rtod(rad) { return rad * 180 / PI; }
+
+// ============================================================
+// Data loading - parse binary .BIN files in the browser
+// ============================================================
+async function loadBinaryFile(url) {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`Failed to load ${url}: ${resp.status}`);
+  return new Uint8Array(await resp.arrayBuffer());
+}
+
+function parseStars(buf) {
+  const count = Math.floor(buf.length / STARRECLEN);
+  const stars = new Array(count);
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  for (let i = 0; i < count; i++) {
+    const off = i * STARRECLEN;
+    stars[i] = {
+      raRaw: view.getUint16(off, true),
+      decRaw: view.getUint16(off + 2, true),
+      magByte: buf[off + 4] & 63,
+    };
+  }
+  return stars;
+}
+
+function parseContours(buf) {
+  const count = Math.floor(buf.length / CONTOURRECLEN);
+  const lines = new Array(count);
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  for (let i = 0; i < count; i++) {
+    const off = i * CONTOURRECLEN;
+    lines[i] = [view.getUint16(off, true), view.getUint16(off + 2, true)];
+  }
+  return lines;
+}
+
+const DBFRECLEN = 55; // 20 (name) + 15 (bez/designation) + 20 (sternbild/constellation)
+
+function parseStarNames(buf, starCount) {
+  const names = {};
+  const decoder = new TextDecoder('latin1');
+  const count = Math.min(starCount, Math.floor(buf.length / DBFRECLEN));
+  for (let i = 0; i < count; i++) {
+    const off = i * DBFRECLEN;
+    const name = decoder.decode(buf.slice(off, off + 20)).split('\0')[0].trim();
+    const bez = decoder.decode(buf.slice(off + 20, off + 35)).split('\0')[0].trim();
+    const sternbild = decoder.decode(buf.slice(off + 35, off + 55)).split('\0')[0].trim();
+    if (name || bez) {
+      names[i] = { name, bez, sternbild };
+    }
+  }
+  return names;
+}
+
+// ============================================================
+// Planetary positions (JPL approximate, valid 1800–2050, ~arcmin accuracy)
+// Elements: [value at J2000, change per Julian century]
+//   a (AU), e, I (deg), L mean longitude (deg),
+//   w longitude of perihelion (deg), O longitude of ascending node (deg)
+// ============================================================
+const PLANET_ELEMENTS = {
+  Mercury: { a:[0.38709927, 0.00000037], e:[0.20563593, 0.00001906], I:[7.00497902, -0.00594749], L:[252.25032350, 149472.67411175], w:[77.45779628, 0.16047689], O:[48.33076593, -0.12534081] },
+  Venus:   { a:[0.72333566, 0.00000390], e:[0.00677672, -0.00004107], I:[3.39467605, -0.00078890], L:[181.97909950, 58517.81538729], w:[131.60246718, 0.00268329], O:[76.67984255, -0.27769418] },
+  Earth:   { a:[1.00000261, 0.00000562], e:[0.01671123, -0.00004392], I:[-0.00001531, -0.01294668], L:[100.46457166, 35999.37244981], w:[102.93768193, 0.32327364], O:[0.0, 0.0] },
+  Mars:    { a:[1.52371034, 0.00001847], e:[0.09339410, 0.00007882], I:[1.84969142, -0.00813131], L:[-4.55343205, 19140.30268499], w:[-23.94362959, 0.44441088], O:[49.55953891, -0.29257343] },
+  Jupiter: { a:[5.20288700, -0.00011607], e:[0.04838624, -0.00013253], I:[1.30439695, -0.00183714], L:[34.39644051, 3034.74612775], w:[14.72847983, 0.21252668], O:[100.47390909, 0.20469106] },
+  Saturn:  { a:[9.53667594, -0.00125060], e:[0.05386179, -0.00050991], I:[2.48599187, 0.00193609], L:[49.95424423, 1222.49362201], w:[92.59887831, -0.41897216], O:[113.66242448, -0.28867794] },
+  Uranus:  { a:[19.18916464, -0.00196176], e:[0.04725744, -0.00004397], I:[0.77263783, -0.00242939], L:[313.23810451, 428.48202785], w:[170.95427630, 0.40805281], O:[74.01692503, 0.04240589] },
+  Neptune: { a:[30.06992276, 0.00026291], e:[0.00859048, 0.00005105], I:[1.77004347, 0.00035372], L:[-55.12002969, 218.45945325], w:[44.96476227, -0.32241464], O:[131.78422574, -0.00508664] },
+};
+
+const PLANET_STYLES = {
+  Sun:     { color: '#ffcc33', printColor: '#d98a00', size: 9, glow: true, glowColor: '255, 220, 120' },
+  Moon:    { color: '#e8e8f0', printColor: '#777788', size: 8, glow: true, glowColor: '210, 220, 240' },
+  Mercury: { color: '#bbbbbb', printColor: '#666666', size: 1.5 },
+  Venus:   { color: '#ffeecc', printColor: '#9c7a14', size: 2.5 },
+  Mars:    { color: '#d4593a', printColor: '#c0291a', size: 2 },
+  Jupiter: { color: '#d9a86b', printColor: '#9a5e12', size: 3 },
+  Saturn:  { color: '#e8d590', printColor: '#8a7400', size: 2.5 },
+  Uranus:  { color: '#88ccdd', printColor: '#0f7d96', size: 1.5 },
+  Neptune: { color: '#5577ee', printColor: '#1a36c0', size: 1.5 },
+};
+
+// ============================================================
+// Render themes — colors for the on-screen (dark) chart and the
+// print (light / contrasting) chart. renderChart() reads every
+// color from the active theme so one renderer serves both.
+// ============================================================
+const SCREEN_THEME = {
+  print: false,
+  bg: '#000',                              // page fill (null = transparent)
+  horizon: '#fff',
+  nsew: '#fff',
+  starColor: null,                         // null = brightness-based shading
+  starNames: 'rgba(200, 220, 255, 0.85)',
+  objects: '#fff',
+  constLines: 'rgba(100,100,200,0.5)',
+  constNames: 'rgba(200, 170, 100, 0.7)',
+  ecliptic: '#cc3333',
+  equator: '#3333cc',
+  text: '#ccc',
+  planetStroke: 'rgba(255,255,255,0.6)',
+  lineScale: 1,                            // line-width multiplier
+};
+const PRINT_THEME = {
+  print: true,
+  bg: null,                                // transparent → white paper
+  horizon: '#000',
+  nsew: '#000',
+  starColor: '#000',                       // solid dark dots, sized by magnitude
+  starNames: '#333',
+  objects: '#000',
+  constLines: 'rgba(40,60,150,0.75)',
+  constNames: 'rgba(150,90,20,0.95)',
+  ecliptic: '#bb0000',
+  equator: '#0000bb',
+  text: '#000',
+  planetStroke: 'rgba(0,0,0,0.65)',
+  lineScale: 1.6,
+};
+
+// Scale an rgba() colour's intensity for the constellation brightness slider.
+// k = 1 leaves it unchanged. Above 1 the line gets more opaque, and on screen
+// also lighter (on paper, darker), so it stands out against the background.
+function intensify(rgba, k, print) {
+  k = k || 1;
+  if (k === 1) return rgba;
+  const m = rgba.match(/[\d.]+/g);
+  if (!m || m.length < 3) return rgba;
+  let [r, g, b] = m.slice(0, 3).map(Number);
+  const a = Math.min(1, (m.length > 3 ? Number(m[3]) : 1) * k);
+  if (k > 1) {
+    if (print) { const f = 1 / (1 + (k - 1) * 0.5); r *= f; g *= f; b *= f; }
+    else { const t = Math.min(1, (k - 1) * 0.25); r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t; }
+  }
+  return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a.toFixed(3)})`;
+}
+
+function chartLabelText(params) {
+  const { tag, mon, jar, std, min, geob, geol } = params;
+  return `${tag}.${mon}.${jar < 100 ? (jar < 10 ? '0' : '') + jar : jar}, ${std}:${min < 10 ? '0' : ''}${min}  Lat ${geob.toFixed(0)}; Lon ${geol.toFixed(0)}`;
+}
+
+// Greedy label placement: labels go in priority order (lower prio first) to
+// the first candidate spot that doesn't overlap a placed label or a reserved
+// box (compass letters, planet disks, bright stars). Point labels try right,
+// left, above, below and the diagonals; constellation names try their centre
+// and then nudges up/down. A label with no free spot is dropped, except
+// `force` labels (Sun, Moon, planets), which take their first spot anyway.
+function placeLabels(ctx, labels, reserved, W, H) {
+  const CELL = 64, grid = new Map();
+  const cells = (b, fn) => {
+    for (let gx = Math.floor(b[0] / CELL); gx <= Math.floor(b[2] / CELL); gx++)
+      for (let gy = Math.floor(b[1] / CELL); gy <= Math.floor(b[3] / CELL); gy++)
+        if (fn(gx + ',' + gy) === false) return false;
+    return true;
+  };
+  const add = (b) => cells(b, k => { const c = grid.get(k); if (c) c.push(b); else grid.set(k, [b]); });
+  const free = (b, own) => cells(b, k => {
+    const c = grid.get(k);
+    if (c) for (const o of c) {
+      if (o === own) continue;
+      if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return false;
+    }
+  });
+  const ownDisk = new Map();
+  for (const b of reserved) add(b);
+  // a body's own disk must not block its own label
+  for (const l of labels) if (l.r != null) {
+    const d = reserved.find(b => Math.abs((b[0] + b[2]) / 2 - l.x) < 0.01 && Math.abs((b[1] + b[3]) / 2 - l.y) < 0.01);
+    if (d) ownDisk.set(l, d);
+  }
+
+  labels.sort((a, b) => a.prio - b.prio);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const l of labels) {
+    ctx.font = l.font;
+    const w = ctx.measureText(l.text).width;
+    const h = parseFloat(l.font.match(/([\d.]+)px/)[1]);
+    const cands = [];
+    if (l.center) {
+      for (const dy of [0, -0.9, 0.9, -1.8, 1.8]) cands.push([l.x, l.y + dy * h]);
+    } else {
+      const g = l.r + 3, d = g * 0.75;
+      cands.push(
+        [l.x + g + w / 2, l.y], [l.x - g - w / 2, l.y],
+        [l.x + d + w / 2, l.y - d - h / 2], [l.x + d + w / 2, l.y + d + h / 2],
+        [l.x, l.y - g - h / 2], [l.x, l.y + g + h / 2],
+        [l.x - d - w / 2, l.y - d - h / 2], [l.x - d - w / 2, l.y + d + h / 2]);
+    }
+    let spot = null;
+    for (const [cx, cy] of cands) {
+      const b = [cx - w / 2 - 1, cy - h / 2, cx + w / 2 + 1, cy + h / 2];
+      if (b[2] < 0 || b[0] > W || b[3] < 0 || b[1] > H) continue;
+      if (free(b, ownDisk.get(l))) { spot = b; break; }
+    }
+    if (!spot) {
+      if (!l.force) continue;
+      const [cx, cy] = cands[0];
+      spot = [cx - w / 2 - 1, cy - h / 2, cx + w / 2 + 1, cy + h / 2];
+    }
+    add(spot);
+    ctx.fillStyle = l.color;
+    ctx.fillText(l.text, (spot[0] + spot[2]) / 2, (spot[1] + spot[3]) / 2);
+  }
+}
+
+function julianDateFromParams(params) {
+  const year = params.jar < 50 ? 2000 + params.jar : 1900 + params.jar;
+  let y = year, m = params.mon;
+  if (m <= 2) { y -= 1; m += 12; }
+  const a = Math.floor(y / 100);
+  const b = 2 - a + Math.floor(a / 4);
+  // The clock fields are LOCAL time. Longitudes here are west-positive, so
+  // adding the zone meridian converts to UT — without this the Sun/Moon were
+  // computed for the wrong instant by the whole timezone offset.
+  const utHours = params.std + params.min / 60 + params.sec / 3600 + params.geolzone * 24 / 360;
+  const day = params.tag + utHours / 24;
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524.5;
+}
+
+function solveKepler(M, e) {
+  let E = M;
+  for (let i = 0; i < 10; i++) {
+    const dE = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= dE;
+    if (Math.abs(dE) < 1e-10) break;
+  }
+  return E;
+}
+
+function heliocentric(el, T) {
+  const a = el.a[0] + el.a[1] * T;
+  const e = el.e[0] + el.e[1] * T;
+  const I = dtor(el.I[0] + el.I[1] * T);
+  const L = el.L[0] + el.L[1] * T;
+  const wDeg = el.w[0] + el.w[1] * T;
+  const ODeg = el.O[0] + el.O[1] * T;
+
+  let Mdeg = ((L - wDeg) % 360 + 540) % 360 - 180;
+  const M = dtor(Mdeg);
+  const omega = dtor(wDeg - ODeg);
+  const Om = dtor(ODeg);
+  const E = solveKepler(M, e);
+
+  const xp = a * (Math.cos(E) - e);
+  const yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+
+  const cO = Math.cos(Om), sO = Math.sin(Om);
+  const cI = Math.cos(I),  sI = Math.sin(I);
+  const cw = Math.cos(omega), sw = Math.sin(omega);
+
+  const x = (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp;
+  const y = (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp;
+  const z = (sw * sI) * xp + (cw * sI) * yp;
+  return [x, y, z];
+}
+
+function planetRaDec(name, T) {
+  const earth = heliocentric(PLANET_ELEMENTS.Earth, T);
+  const body = name === 'Sun' ? [0, 0, 0] : heliocentric(PLANET_ELEMENTS[name], T);
+  // Geocentric ecliptic
+  let x = body[0] - earth[0];
+  let y = body[1] - earth[1];
+  const z = body[2] - earth[2];
+  // Annual aberration for the Sun: we see it where it was ~8.3 min ago,
+  // 20.5"/R behind its geometric longitude. The Moon (geocentric) has no
+  // comparable shift, so without this the Sun–Moon geometry of an eclipse
+  // is off by ~20" (≈40 s of eclipse timing).
+  if (name === 'Sun') {
+    const ab = dtor(-20.4898 / 3600) / Math.sqrt(x * x + y * y + z * z);
+    const c = Math.cos(ab), s = Math.sin(ab), x0 = x;
+    x = x0 * c - y * s;
+    y = x0 * s + y * c;
+  }
+  // Rotate ecliptic → equatorial. The orbital elements are referred to the
+  // J2000 ecliptic, so use the J2000 obliquity (not the obliquity of date).
+  const obl = dtor(23.4392911);
+  const co = Math.cos(obl), so = Math.sin(obl);
+  const xe = x;
+  const ye = y * co - z * so;
+  const ze = y * so + z * co;
+  const r = Math.sqrt(xe * xe + ye * ye + ze * ze);
+  let ra = Math.atan2(ye, xe);
+  if (ra < 0) ra += 2 * PI;
+  return { ra, dec: Math.asin(ze / r), dist: r }; // dist in AU
+}
+
+// ============================================================
+// Moon position: ELP-2000/82 truncated series (Meeus, Astronomical
+// Algorithms, 2nd ed., ch. 47). ~10" in longitude, ~4" in latitude.
+// Replaces the Schlyter low-precision theory, which drifted ~0.85'
+// per year away from its 1999 epoch (+20' by 2024: enough to turn a
+// total eclipse into a partial one).
+//   jd: Julian date (UT). Returns geometric geocentric { ra, dec } in
+//   radians, referred to the J2000 equator/equinox (the same frame
+//   as the Sun and planets), and dist in Earth radii.
+// ============================================================
+
+// ΔT = TT − UT in seconds (Espenak & Meeus polynomials, 1941–2050;
+// outside that, a simple parabola). The lunar theory runs on TT; at
+// ~0.55"/s of lunar motion, ignoring ΔT would cost ~35" by 2024.
+function deltaT(year) {
+  if (year >= 1941 && year < 1961) {
+    const t = year - 1950;
+    return 29.07 + 0.407 * t - t * t / 233 + t * t * t / 2547;
+  }
+  if (year >= 1961 && year < 1986) {
+    const t = year - 1975;
+    return 45.45 + 1.067 * t - t * t / 260 - t * t * t / 718;
+  }
+  if (year >= 1986 && year < 2005) {
+    const t = year - 2000;
+    return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t ** 3
+         + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5;
+  }
+  if (year >= 2005 && year < 2050) {
+    const t = year - 2000;
+    return 62.92 + 0.32217 * t + 0.005589 * t * t;
+  }
+  const u = (year - 1820) / 100;
+  return -20 + 32 * u * u;
+}
+
+// Periodic terms: [D, M, M', F, Σl (1e-6 deg), Σr (1e-3 km)]
+const MOON_LR = [
+  [0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],
+  [0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],
+  [2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],
+  [2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],
+  [0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],
+  [0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],
+  [4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],
+  [1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],
+  [2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],
+  [0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],
+  [1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],
+  [0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],
+  [2,0,0,2,-1595,0],[4,-1,-1,0,1215,-3958],[0,0,2,2,-1110,0],
+  [3,0,-1,0,-892,3258],[2,1,1,0,-810,2616],[4,-1,-2,0,759,-1897],
+  [0,2,-1,0,-713,-2117],[2,2,-1,0,-700,2354],[2,1,-2,0,691,0],
+  [2,-1,0,-2,596,0],[4,0,1,0,549,-1423],[0,0,4,0,537,-1117],
+  [4,-1,0,0,520,-1571],[1,0,-2,0,-487,-1739],[2,1,0,-2,-399,0],
+  [0,0,2,-2,-381,-4421],[1,1,1,0,351,0],[3,0,-2,0,-340,0],
+  [4,0,-3,0,330,0],[2,-1,2,0,327,0],[0,2,1,0,-323,1165],
+  [1,1,-1,0,299,0],[2,0,3,0,294,0],[2,0,-1,-2,0,8752],
+];
+// [D, M, M', F, Σb (1e-6 deg)]
+const MOON_B = [
+  [0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],
+  [2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],
+  [2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],
+  [2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],
+  [2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],
+  [0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],
+  [0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],
+  [4,0,0,-1,1021],[4,0,-1,1,833],[0,0,1,-3,777],[4,0,-2,1,671],
+  [2,0,0,-3,607],[2,0,2,-1,596],[2,-1,1,-1,491],[2,0,-2,1,-451],
+  [0,0,3,-1,439],[2,0,2,1,422],[2,0,-3,-1,421],[2,1,-1,1,-366],
+  [2,1,0,1,-351],[4,0,0,1,331],[2,-1,1,1,315],[2,-2,0,-1,302],
+  [0,0,1,3,-283],[2,1,1,-1,-229],[1,1,0,-1,223],[1,1,0,1,223],
+  [0,1,-2,-1,-220],[2,1,-1,-1,-220],[1,0,1,1,-185],[2,-1,-2,-1,181],
+  [0,1,2,1,-177],[4,0,-2,-1,176],[4,-1,-1,-1,166],[1,0,1,-1,-164],
+  [4,0,1,-1,132],[1,0,-1,-1,-119],[4,-1,0,-1,115],[2,-2,0,1,107],
+];
+
+// Ecliptic of date (Meeus ch. 47 core): λ, β in degrees, Δ in km. T in TT centuries.
+function moonEclipticOfDate(T) {
+  const T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+  const rad = Math.PI / 180;
+  const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000;
+  const D  = 297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000;
+  const M  = 357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000;
+  const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000;
+  const F  = 93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000;
+  const A1 = 119.75 + 131.849 * T;
+  const A2 = 53.09 + 479264.290 * T;
+  const A3 = 313.45 + 481266.484 * T;
+  const E = 1 - 0.002516 * T - 0.0000074 * T2;
+  const Ef = [1, E, E * E];
+
+  let sl = 0, sr = 0, sb = 0;
+  for (const [d, m, mp, f, l, r] of MOON_LR) {
+    const arg = (d * D + m * M + mp * Mp + f * F) * rad;
+    const k = Ef[Math.abs(m)];
+    sl += l * k * Math.sin(arg);
+    sr += r * k * Math.cos(arg);
+  }
+  for (const [d, m, mp, f, b] of MOON_B) {
+    const arg = (d * D + m * M + mp * Mp + f * F) * rad;
+    sb += b * Ef[Math.abs(m)] * Math.sin(arg);
+  }
+  sl += 3958 * Math.sin(A1 * rad) + 1962 * Math.sin((Lp - F) * rad) + 318 * Math.sin(A2 * rad);
+  sb += -2235 * Math.sin(Lp * rad) + 382 * Math.sin(A3 * rad)
+      + 175 * Math.sin((A1 - F) * rad) + 175 * Math.sin((A1 + F) * rad)
+      + 127 * Math.sin((Lp - Mp) * rad) - 115 * Math.sin((Lp + Mp) * rad);
+
+  return { lon: Lp + sl / 1e6, lat: sb / 1e6, distKm: 385000.56 + sr / 1000 };
+}
+
+function moonRaDec(jd) {
+  const rad = Math.PI / 180;
+  const year = 2000 + (jd - 2451545.0) / 365.25;
+  const jde = jd + deltaT(year) / 86400;
+  const T = (jde - 2451545.0) / 36525;
+  const { lon, lat, distKm } = moonEclipticOfDate(T);
+
+  // Ecliptic of date → equatorial of date (mean obliquity of date)
+  const eps = (23.4392911 - 0.0130041667 * T - 1.639e-7 * T * T + 5.036e-7 * T * T * T) * rad;
+  const cl = Math.cos(lon * rad), sl = Math.sin(lon * rad);
+  const cb = Math.cos(lat * rad), sb = Math.sin(lat * rad);
+  const x = cb * cl;
+  const y = cb * sl * Math.cos(eps) - sb * Math.sin(eps);
+  const z = cb * sl * Math.sin(eps) + sb * Math.cos(eps);
+
+  // Precess mean equator/equinox of date → J2000 (Meeus 21.2/21.3 with the
+  // date as the starting epoch: rotate by −z, θ, −ζ, i.e. the inverse of J2000→date)
+  const as = (s) => s / 3600 * rad;
+  const zeta  = as(2306.2181 * T + 0.30188 * T * T + 0.017998 * T * T * T);
+  const zz    = as(2306.2181 * T + 1.09468 * T * T + 0.018203 * T * T * T);
+  const theta = as(2004.3109 * T - 0.42665 * T * T - 0.041833 * T * T * T);
+  // J2000 → date matrix P = Rz(−z) · Ry(θ) · Rz(−ζ); date → J2000 is Pᵀ.
+  const cz = Math.cos(zeta), sz = Math.sin(zeta);
+  const cZ = Math.cos(zz),   sZ = Math.sin(zz);
+  const ct = Math.cos(theta), st = Math.sin(theta);
+  const P = [
+    [ cZ * ct * cz - sZ * sz, -cZ * ct * sz - sZ * cz, -cZ * st],
+    [ sZ * ct * cz + cZ * sz, -sZ * ct * sz + cZ * cz, -sZ * st],
+    [ st * cz,                -st * sz,                 ct     ],
+  ];
+  const X = P[0][0] * x + P[1][0] * y + P[2][0] * z;
+  const Y = P[0][1] * x + P[1][1] * y + P[2][1] * z;
+  const Z = P[0][2] * x + P[1][2] * y + P[2][2] * z;
+
+  let ra = Math.atan2(Y, X);
+  if (ra < 0) ra += 2 * Math.PI;
+  const dec = Math.atan2(Z, Math.sqrt(X * X + Y * Y));
+  return { ra, dec, dist: distKm / 6378.14 }; // dist in Earth radii
+}
+
+// ============================================================
+// Astronomical Calculations (ported from STARS.C)
+// ============================================================
+function calcEcliptic() {
+  const eclip = new Array(ECLIPTICPOINTS);
+  const step = 360 / ECLIPTICPOINTS;
+  for (let i = 0; i < ECLIPTICPOINTS; i++) {
+    eclip[i] = [
+      dtor(step * i),                           // right ascension
+      dtor(Math.sin(dtor(step * i)) * 23.5),    // declination
+    ];
+  }
+  return eclip;
+}
+
+function fillAddVars(params) {
+  const { geob, geol, geolzone, std, min, sec, tag, mon, jar, himaus } = params;
+
+  let incs = 0;
+  if (mon < 3) incs = mon;
+  if (jar % 4) incs++;
+  const dayssince1900 = Math.floor(jar * 365.25 - Math.round((13 - mon) * 30.6) + tag + incs);
+
+  const hgeol = geol * 24 / 360;
+  const hgeolzone = geolzone * 24 / 360;
+  const rgeob = dtor(geob);
+  const htime = (sec / 60 + min) / 60 + std;
+
+  const jd = julianDateFromParams(params);
+  const T = (jd - 2451545.0) / 36525.0;
+
+  // Greenwich mean sidereal time at 0h UT of the current UT date. The DOS-era
+  // formula (1.002737909 * days-since-1900) was calibrated around 1990 and
+  // drifts outside that era — ~0.8 deg by 2024 — so use the standard series.
+  const jd0 = Math.floor(jd - 0.5) + 0.5;
+  const utHours = (jd - jd0) * 24;
+  const D0 = jd0 - 2451545.0;
+  const Tc = D0 / 36525.0;
+  let gst0 = 6.697374558 + 0.06570982441908 * D0 + 0.000026 * Tc * Tc;
+  gst0 = ((gst0 % 24) + 24) % 24;
+  const greenwichsidtime = gst0;
+
+  const rsidtime = (utHours / 0.997269566 + gst0 - hgeol) * 2 * PI / 24;
+
+  const sector = Math.cos(dtor(himaus * 1.2));
+  const sinlat = Math.sin(rgeob);
+  const coslat = Math.cos(rgeob);
+
+  return { dayssince1900, greenwichsidtime, hgeol, hgeolzone, rgeob, htime, rsidtime, sector, sinlat, coslat, jd, T };
+}
+
+function projection(rect, decl, vars) {
+  const { rsidtime, sinlat, coslat, sector } = vars;
+
+  const sindec = Math.sin(decl);
+  const cosdec = Math.cos(decl);
+  const sin_1 = Math.sin(rsidtime - rect);
+  const cos_1 = Math.cos(rsidtime - rect);
+
+  const v_f = sinlat * sindec + coslat * cosdec * cos_1;
+
+  if (v_f >= sector) {
+    const u_f = cosdec * sin_1;
+    const w_f = coslat * sindec - sinlat * cosdec * cos_1;
+    const z_f = Math.acos(Math.max(-1, Math.min(1, v_f)));
+
+    const sinz = Math.sin(z_f);
+    let a_f;
+    if (sinz < 1e-10) {
+      a_f = 0;
+    } else {
+      const wz = Math.max(-1, Math.min(1, w_f / -sinz));
+      if (u_f / sinz >= 0) {
+        a_f = Math.acos(wz);
+      } else {
+        a_f = 2 * PI - Math.acos(wz);
+      }
+    }
+
+    const x = z_f * Math.sin(a_f) * STRETCH;
+    const y = z_f * Math.cos(a_f) * STRETCH;
+    return { x, y, visible: true };
+  }
+  return { x: 0, y: 0, visible: false };
+}
+
+// ============================================================
+// Apparent size & topocentric (observer-on-the-surface) positions
+//
+// The Sun and Moon are drawn at their true angular diameters, which
+// is what makes eclipse geometry come out right: the Sun/Moon size
+// ratio crosses 1.0 as their distances vary, giving total vs annular
+// eclipses. The Moon also needs a topocentric correction — lunar
+// horizontal parallax is ~57', nearly two lunar diameters, and it is
+// precisely that parallax that makes an eclipse total along a narrow
+// ground track and invisible elsewhere.
+// ============================================================
+const EARTH_RADIUS_KM = 6378.14;
+const AU_KM = 149597870.7;
+const EARTH_RADIUS_AU = EARTH_RADIUS_KM / AU_KM;   // ~4.2635e-5
+const SUN_RADIUS_AU = 696000 / AU_KM;              // ~0.0046525 (semidiam. 15.99' at 1 AU)
+const MOON_RADIUS_ER = 1737.4 / EARTH_RADIUS_KM;   // ~0.27245 Earth radii
+
+// Observer's geocentric position vector in Earth radii (equatorial frame).
+// The zenith direction has RA = local sidereal time, Dec = geographic latitude.
+function observerVector(vars) {
+  const phi = vars.rgeob;
+  const u = Math.atan(0.99664719 * Math.tan(phi)); // account for Earth's flattening
+  const rhoSin = 0.99664719 * Math.sin(u);
+  const rhoCos = Math.cos(u);
+  const lst = vars.rsidtime;
+  return [rhoCos * Math.cos(lst), rhoCos * Math.sin(lst), rhoSin];
+}
+
+// Shift a geocentric position to the observer's location. `obsScale` is the
+// length of one Earth radius expressed in the body's distance unit.
+function toTopocentric(ra, dec, dist, obs, obsScale) {
+  const cd = Math.cos(dec);
+  const X = dist * cd * Math.cos(ra) - obs[0] * obsScale;
+  const Y = dist * cd * Math.sin(ra) - obs[1] * obsScale;
+  const Z = dist * Math.sin(dec) - obs[2] * obsScale;
+  const d = Math.sqrt(X * X + Y * Y + Z * Z);
+  let a = Math.atan2(Y, X);
+  if (a < 0) a += 2 * PI;
+  return { ra: a, dec: Math.asin(Z / d), dist: d };
+}
+
+// Topocentric position plus apparent semidiameter (radians; null for planets,
+// whose disks are far below one pixel at any usable field of view).
+function topoBody(name, vars, obs) {
+  if (name === 'Moon') {
+    const g = moonRaDec(vars.jd);
+    const t = toTopocentric(g.ra, g.dec, g.dist, obs, 1);
+    t.semi = Math.asin(Math.min(1, MOON_RADIUS_ER / t.dist));
+    return t;
+  }
+  const g = planetRaDec(name, vars.T);
+  const t = toTopocentric(g.ra, g.dec, g.dist, obs, EARTH_RADIUS_AU);
+  t.semi = name === 'Sun' ? Math.asin(Math.min(1, SUN_RADIUS_AU / t.dist)) : null;
+  return t;
+}
+
+function angularSep(a, b) {
+  const c = Math.sin(a.dec) * Math.sin(b.dec) +
+            Math.cos(a.dec) * Math.cos(b.dec) * Math.cos(a.ra - b.ra);
+  return Math.acos(Math.max(-1, Math.min(1, c)));
+}
+
+// Classify the solar eclipse seen by this observer, or null if none.
+function solarEclipseKind(sun, moon) {
+  const sep = angularSep(sun, moon);
+  if (sep >= sun.semi + moon.semi) return null;
+  if (sep <= moon.semi - sun.semi) return 'Total';
+  if (sep <= sun.semi - moon.semi) return 'Annular';
+  return 'Partial';
+}
+
+// ============================================================
+// Star Chart Canvas Renderer
+// ============================================================
+// NOAA/NCEI World Magnetic Model WMM2025 (epoch 2025.0, valid 2025–2030).
+// Rows: [n, m, g, h, dg/dt, dh/dt] in nT and nT/yr. Public domain (U.S. Government).
+const WMM2025_EPOCH = 2025.0;
+const WMM2025 = [[1,0,-29351.8,0.0,12.0,0.0],[1,1,-1410.8,4545.4,9.7,-21.5],[2,0,-2556.6,0.0,-11.6,0.0],[2,1,2951.1,-3133.6,-5.2,-27.7],[2,2,1649.3,-815.1,-8.0,-12.1],[3,0,1361.0,0.0,-1.3,0.0],[3,1,-2404.1,-56.6,-4.2,4.0],[3,2,1243.8,237.5,0.4,-0.3],[3,3,453.6,-549.5,-15.6,-4.1],[4,0,895.0,0.0,-1.6,0.0],[4,1,799.5,278.6,-2.4,-1.1],[4,2,55.7,-133.9,-6.0,4.1],[4,3,-281.1,212.0,5.6,1.6],[4,4,12.1,-375.6,-7.0,-4.4],[5,0,-233.2,0.0,0.6,0.0],[5,1,368.9,45.4,1.4,-0.5],[5,2,187.2,220.2,0.0,2.2],[5,3,-138.7,-122.9,0.6,0.4],[5,4,-142.0,43.0,2.2,1.7],[5,5,20.9,106.1,0.9,1.9],[6,0,64.4,0.0,-0.2,0.0],[6,1,63.8,-18.4,-0.4,0.3],[6,2,76.9,16.8,0.9,-1.6],[6,3,-115.7,48.8,1.2,-0.4],[6,4,-40.9,-59.8,-0.9,0.9],[6,5,14.9,10.9,0.3,0.7],[6,6,-60.7,72.7,0.9,0.9],[7,0,79.5,0.0,-0.0,0.0],[7,1,-77.0,-48.9,-0.1,0.6],[7,2,-8.8,-14.4,-0.1,0.5],[7,3,59.3,-1.0,0.5,-0.8],[7,4,15.8,23.4,-0.1,0.0],[7,5,2.5,-7.4,-0.8,-1.0],[7,6,-11.1,-25.1,-0.8,0.6],[7,7,14.2,-2.3,0.8,-0.2],[8,0,23.2,0.0,-0.1,0.0],[8,1,10.8,7.1,0.2,-0.2],[8,2,-17.5,-12.6,0.0,0.5],[8,3,2.0,11.4,0.5,-0.4],[8,4,-21.7,-9.7,-0.1,0.4],[8,5,16.9,12.7,0.3,-0.5],[8,6,15.0,0.7,0.2,-0.6],[8,7,-16.8,-5.2,-0.0,0.3],[8,8,0.9,3.9,0.2,0.2],[9,0,4.6,0.0,-0.0,0.0],[9,1,7.8,-24.8,-0.1,-0.3],[9,2,3.0,12.2,0.1,0.3],[9,3,-0.2,8.3,0.3,-0.3],[9,4,-2.5,-3.3,-0.3,0.3],[9,5,-13.1,-5.2,0.0,0.2],[9,6,2.4,7.2,0.3,-0.1],[9,7,8.6,-0.6,-0.1,-0.2],[9,8,-8.7,0.8,0.1,0.4],[9,9,-12.9,10.0,-0.1,0.1],[10,0,-1.3,0.0,0.1,0.0],[10,1,-6.4,3.3,0.0,0.0],[10,2,0.2,0.0,0.1,-0.0],[10,3,2.0,2.4,0.1,-0.2],[10,4,-1.0,5.3,-0.0,0.1],[10,5,-0.6,-9.1,-0.3,-0.1],[10,6,-0.9,0.4,0.0,0.1],[10,7,1.5,-4.2,-0.1,0.0],[10,8,0.9,-3.8,-0.1,-0.1],[10,9,-2.7,0.9,-0.0,0.2],[10,10,-3.9,-9.1,-0.0,-0.0],[11,0,2.9,0.0,0.0,0.0],[11,1,-1.5,0.0,-0.0,-0.0],[11,2,-2.5,2.9,0.0,0.1],[11,3,2.4,-0.6,0.0,-0.0],[11,4,-0.6,0.2,0.0,0.1],[11,5,-0.1,0.5,-0.1,-0.0],[11,6,-0.6,-0.3,0.0,-0.0],[11,7,-0.1,-1.2,-0.0,0.1],[11,8,1.1,-1.7,-0.1,-0.0],[11,9,-1.0,-2.9,-0.1,0.0],[11,10,-0.2,-1.8,-0.1,0.0],[11,11,2.6,-2.3,-0.1,0.0],[12,0,-2.0,0.0,0.0,0.0],[12,1,-0.2,-1.3,0.0,-0.0],[12,2,0.3,0.7,-0.0,0.0],[12,3,1.2,1.0,-0.0,-0.1],[12,4,-1.3,-1.4,-0.0,0.1],[12,5,0.6,-0.0,-0.0,-0.0],[12,6,0.6,0.6,0.1,-0.0],[12,7,0.5,-0.1,-0.0,-0.0],[12,8,-0.1,0.8,0.0,0.0],[12,9,-0.4,0.1,0.0,-0.0],[12,10,-0.2,-1.0,-0.1,-0.0],[12,11,-1.3,0.1,-0.0,0.0],[12,12,-0.7,0.2,-0.1,-0.1]];
+
+// Magnetic declination (degrees, east positive) from WMM2025 by spherical-
+// harmonic synthesis (NOAA WMM2025 technical report, eqs. 7–19).
+//   latDeg: geodetic latitude, lonEastDeg: longitude (east positive),
+//   altKm: height above the WGS-84 ellipsoid, year: decimal year.
+function magneticDeclination(latDeg, lonEastDeg, altKm, year) {
+  const rad = Math.PI / 180;
+  const A = 6378.137, f = 1 / 298.257223563, e2 = f * (2 - f), a = 6371.2;
+  const phi = latDeg * rad, lam = lonEastDeg * rad;
+  // Geodetic → geocentric spherical
+  const Rc = A / Math.sqrt(1 - e2 * Math.sin(phi) ** 2);
+  const p = (Rc + altKm) * Math.cos(phi);
+  const z = (Rc * (1 - e2) + altKm) * Math.sin(phi);
+  const r = Math.hypot(p, z);
+  const phiC = Math.asin(z / r);
+  const theta = Math.PI / 2 - phiC; // geocentric colatitude
+  const ct = Math.cos(theta), st = Math.max(1e-12, Math.sin(theta));
+
+  const N = 12, dt = year - WMM2025_EPOCH;
+  const g = [], h = [];
+  for (let n = 0; n <= N; n++) { g.push(new Array(N + 1).fill(0)); h.push(new Array(N + 1).fill(0)); }
+  for (const [n, m, g0, h0, gd, hd] of WMM2025) { g[n][m] = g0 + gd * dt; h[n][m] = h0 + hd * dt; }
+
+  // Gauss-normalized associated Legendre functions and θ-derivatives,
+  // converted to Schmidt semi-normalization with factors S[n][m].
+  const P = [], dP = [], S = [];
+  for (let n = 0; n <= N; n++) { P.push(new Array(N + 1).fill(0)); dP.push(new Array(N + 1).fill(0)); S.push(new Array(N + 1).fill(0)); }
+  P[0][0] = 1; S[0][0] = 1;
+  for (let n = 1; n <= N; n++) {
+    S[n][0] = S[n - 1][0] * (2 * n - 1) / n;
+    for (let m = 1; m <= n; m++) S[n][m] = S[n][m - 1] * Math.sqrt((n - m + 1) * (m === 1 ? 2 : 1) / (n + m));
+    for (let m = 0; m <= n; m++) {
+      if (n === m) {
+        P[n][m] = st * P[n - 1][m - 1];
+        dP[n][m] = st * dP[n - 1][m - 1] + ct * P[n - 1][m - 1];
+      } else {
+        const K = n >= 2 && m <= n - 2 ? ((n - 1) ** 2 - m * m) / ((2 * n - 1) * (2 * n - 3)) : 0;
+        const P2 = n >= 2 && m <= n - 2 ? P[n - 2][m] : 0;
+        const dP2 = n >= 2 && m <= n - 2 ? dP[n - 2][m] : 0;
+        P[n][m] = ct * P[n - 1][m] - K * P2;
+        dP[n][m] = ct * dP[n - 1][m] - st * P[n - 1][m] - K * dP2;
+      }
+    }
+  }
+
+  let Xs = 0, Ys = 0, Zs = 0;
+  for (let n = 1; n <= N; n++) {
+    const ar = Math.pow(a / r, n + 2);
+    for (let m = 0; m <= n; m++) {
+      const cm = Math.cos(m * lam), sm = Math.sin(m * lam);
+      const Pn = P[n][m] * S[n][m], dPn = dP[n][m] * S[n][m];
+      const gc = g[n][m] * cm + h[n][m] * sm;
+      Xs += ar * gc * dPn;                                  // −∂/∂φ' = +∂/∂θ
+      Ys += ar * m * (g[n][m] * sm - h[n][m] * cm) * Pn / st;
+      Zs -= (n + 1) * ar * gc * Pn;
+    }
+  }
+  // Rotate from geocentric to geodetic frame
+  const psi = phiC - phi;
+  const X = Xs * Math.cos(psi) - Zs * Math.sin(psi);
+  const Y = Ys;
+  return Math.atan2(Y, X) / rad;
+}
+
+// ============================================================
+// Live Sky: device orientation → what part of the sky to show
+//
+// Frames: the device (x right, y toward the top of the screen, z out of the
+// screen) and the local Earth frame ENU (x east, y north, z up). The W3C
+// rotation R = Rz(α)·Rx(β)·Ry(γ) maps device vectors into ENU when α is
+// measured from TRUE north (we correct the compass with the WMM declination).
+// ============================================================
+function deviceToEnu(alphaDeg, betaDeg, gammaDeg) {
+  const r = Math.PI / 180;
+  const cX = Math.cos(betaDeg * r), sX = Math.sin(betaDeg * r);
+  const cY = Math.cos(gammaDeg * r), sY = Math.sin(gammaDeg * r);
+  const cZ = Math.cos(alphaDeg * r), sZ = Math.sin(alphaDeg * r);
+  return [
+    [cZ * cY - sZ * sX * sY, -cX * sZ, cY * sZ * sX + cZ * sY],
+    [cY * sZ + cZ * sX * sY, cZ * cX, sZ * sY - cZ * cY * sX],
+    [-cX * sY, sX, cX * cY],
+  ];
+}
+const mulMV = (M, v) => [
+  M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2],
+  M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2],
+  M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2],
+];
+const norm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+// Device vectors that matter, in ENU, for a given screen rotation (0/90/180/270):
+//   back:  where the back camera points (the "window" direction in Sky mode)
+//   up:    the top edge of the screen as the user sees it
+function deviceVectorsEnu(alphaTrueDeg, betaDeg, gammaDeg, screenAngleDeg) {
+  const R = deviceToEnu(alphaTrueDeg, betaDeg, gammaDeg);
+  const t = screenAngleDeg * Math.PI / 180;
+  return {
+    back: mulMV(R, [0, 0, -1]),
+    up: mulMV(R, [Math.sin(t), Math.cos(t), 0]),
+  };
+}
+
+// ENU vector → equatorial (RA frame: x toward RA 0h, z toward the pole).
+// Via the hour-angle frame: East = (0,−1,0), North = (−sinφ,0,cosφ),
+// Up = (cosφ,0,sinφ); then RA = LST − H (flip y, rotate by LST).
+function enuToEquatorial(v, latRad, lstRad) {
+  const sp = Math.sin(latRad), cp = Math.cos(latRad);
+  const [e, n, u] = v;
+  const x = -n * sp + u * cp, y = -e, z = n * cp + u * sp;
+  const cl = Math.cos(lstRad), sl = Math.sin(lstRad);
+  return [x * cl + y * sl, x * sl - y * cl, z];
+}
+
+const azAltOf = (v) => {
+  const d = norm3(v);
+  let az = Math.atan2(d[0], d[1]);
+  if (az < 0) az += 2 * Math.PI;
+  return { az, alt: Math.asin(Math.max(-1, Math.min(1, d[2]))) };
+};
+
+// Sky mode: centre the chart on the back-camera direction and rotate it so the
+// screen's top edge points where the phone's top points on the sky.
+// Returns { ra, dec } (radians) and the screen rotation (radians) for toScreen.
+function skyWindowView(backEnu, upEnu, latRad, lstRad) {
+  const d = norm3(enuToEquatorial(backEnu, latRad, lstRad));
+  const u = enuToEquatorial(upEnu, latRad, lstRad);
+  const P = [0, 0, 1];
+  // Tangent-plane directions at d: north (toward the pole) and east
+  let n = [P[0] - d[2] * d[0], P[1] - d[2] * d[1], P[2] - d[2] * d[2]];
+  if (Math.hypot(n[0], n[1], n[2]) < 1e-9) n = [1, 0, 0]; // looking at a pole
+  n = norm3(n);
+  const e = norm3(cross3(P, d).some(c => Math.abs(c) > 1e-9) ? cross3(P, d) : cross3(n, d));
+  const pa = Math.atan2(dot3(u, e), dot3(u, n)); // position angle of screen-up
+  let ra = Math.atan2(d[1], d[0]);
+  if (ra < 0) ra += 2 * Math.PI;
+  return { ra, dec: Math.asin(d[2]), rot: pa };
+}
+
+
+const CARDINALS_16 = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const compassPoint = (azRad) => CARDINALS_16[Math.round(((azRad * 180 / Math.PI) % 360 + 360) % 360 / 22.5) % 16];
+
+// `view` (optional, Live Sky): { center: {ra, dec} | null, rot: radians, facingAz: radians | null }
+function renderChart(canvas, data, params, displayFlags, vars, ecliptic, editLines, theme = SCREEN_THEME, viewCenter = 'zenith', view = null) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const size = Math.min(W, H);
+  const ls = (theme.lineScale || 1) * (params.lineWidth || 1);
+  const fs = params.fontScale || 1;
+  // Labels are queued while drawing and placed at the end so they don't
+  // overlap (see placeLabels). `reserved` holds boxes they must keep clear of.
+  const labelQueue = [];
+  const reserved = [];
+  const reserveText = (text, x, y, align, baseline) => {
+    const w = ctx.measureText(text).width, h = parseFloat(ctx.font.match(/([\d.]+)px/)[1]);
+    const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+    const y0 = baseline === 'middle' ? y - h / 2 : baseline === 'bottom' ? y - h : y;
+    reserved.push([x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2]);
+  };
+  const reserveDisk = (x, y, r) => reserved.push([x - r, y - r, x + r, y + r]);
+
+  // Sun/Moon topocentric geometry — needed for apparent size, eclipse state,
+  // and (optionally) as the projection center.
+  const obs = observerVector(vars);
+  const haveBodies = vars.T !== undefined;
+  const sunPos = haveBodies ? topoBody('Sun', vars, obs) : null;
+  const moonPos = haveBodies ? topoBody('Moon', vars, obs) : null;
+
+  // The projection is an azimuthal-equidistant map about the direction
+  // (RA = rsidtime, Dec = rgeob) — the zenith. Substituting a body's RA/Dec
+  // re-centers the whole chart on that body without touching anything else.
+  let projVars = vars;
+  const centerOn = view && view.center ? view.center
+    : viewCenter === 'sun' ? sunPos : viewCenter === 'moon' ? moonPos : null;
+  const liveSky = !!(view && view.center);
+  if (centerOn) {
+    projVars = {
+      ...vars,
+      sinlat: Math.sin(centerOn.dec),
+      coslat: Math.cos(centerOn.dec),
+      rsidtime: centerOn.ra,
+    };
+  }
+  const zenithCentered = !centerOn;
+
+  ctx.clearRect(0, 0, W, H);
+  if (theme.bg) {
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const { himaus, grenz } = params;
+  const extent = dtor(himaus * 1.2) * 2 * STRETCH;
+  const scale = size / extent;
+
+  const cx = W / 2;
+  const cy = H / 2;
+
+  // Live Sky rotates the whole chart about its centre (positions only, so
+  // labels stay upright).
+  const rot = view && view.rot ? view.rot : 0;
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+  function toScreen(lx, ly) {
+    if (rot) { const x = lx * cr - ly * sr, y = lx * sr + ly * cr; lx = x; ly = y; }
+    return [cx + lx * scale, cy + ly * scale];
+  }
+
+  // Track on-screen stars for click detection
+  const starsOnScreen = [];
+
+  // Horizon circle
+  if (displayFlags.horizon && zenithCentered) {
+    const r = dtor(himaus) * STRETCH * scale;
+    ctx.strokeStyle = theme.horizon;
+    ctx.lineWidth = 1 * ls;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, 2 * PI);
+    ctx.stroke();
+  }
+
+  // Centered on the Sun/Moon, the horizon is no longer a circle around the
+  // field: trace the true horizon (altitude 0) and draw whatever part of it
+  // falls inside the view. Horizon direction at azimuth A (from north, via
+  // east) in the hour-angle frame: v = cos A · North + sin A · East.
+  const horizonLabels = [];
+  if (displayFlags.horizon && !zenithCentered) {
+    const phi = vars.rgeob, lst = vars.rsidtime;
+    const sp = Math.sin(phi), cp = Math.cos(phi);
+    ctx.strokeStyle = theme.horizon;
+    ctx.lineWidth = 1 * ls;
+    ctx.beginPath();
+    let pen = false;
+    const N = 1440; // 0.25° steps
+    for (let k = 0; k <= N; k++) {
+      const A = (k / N) * 2 * PI;
+      const vx = -sp * Math.cos(A), vy = -Math.sin(A), vz = cp * Math.cos(A);
+      const dec = Math.asin(Math.max(-1, Math.min(1, vz)));
+      const ra = lst - Math.atan2(vy, vx);
+      const p = projection(ra, dec, projVars);
+      if (p.visible) {
+        const [x, y] = toScreen(p.x, p.y);
+        if (pen) ctx.lineTo(x, y); else { ctx.moveTo(x, y); pen = true; }
+        if (liveSky && displayFlags.nsew && k % (N / 8) === 0 && k < N) {
+          horizonLabels.push([['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][k / (N / 8)], x, y]);
+        }
+      } else {
+        pen = false;
+      }
+    }
+    ctx.stroke();
+    // Compass points sit on the horizon line itself in Live Sky
+    ctx.fillStyle = theme.nsew;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (const [lbl, x, y] of horizonLabels) {
+      ctx.font = `${lbl.length === 1 ? 'bold ' : ''}${Math.max(12, size * 0.03) * fs}px sans-serif`;
+      ctx.fillText(lbl, x, y + 4);
+      reserveText(lbl, x, y + 4, 'center', 'top');
+    }
+  }
+
+  // Cardinal directions N-S-E-W. Around a zenith chart they mark the horizon
+  // points; centered on the Sun/Moon the chart keeps celestial north up and
+  // east left, so the same letters mark those directions on the sky.
+  if (displayFlags.nsew && !liveSky) {
+    const xOuter = dtor(himaus * 1.2) * STRETCH;
+    const yHoriz = dtor(himaus) * STRETCH;
+    const gap = (xOuter - yHoriz);
+    ctx.strokeStyle = theme.nsew;
+    ctx.lineWidth = 1 * ls;
+    ctx.font = `${Math.max(12, size * 0.025) * fs}px sans-serif`;
+    ctx.fillStyle = theme.nsew;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // N (top)
+    const [nx, ny] = toScreen(0, -yHoriz - gap * 0.6);
+    ctx.fillText('N', nx, ny);
+    reserveText('N', nx, ny, 'center', 'middle');
+    // S (bottom)
+    const [sx, sy] = toScreen(0, yHoriz + gap * 0.6);
+    ctx.fillText('S', sx, sy);
+    reserveText('S', sx, sy, 'center', 'middle');
+    // E (left, sky is mirrored)
+    const [ex, ey] = toScreen(-yHoriz - gap * 0.6, 0);
+    ctx.fillText('E', ex, ey);
+    reserveText('E', ex, ey, 'center', 'middle');
+    // W (right)
+    const [wx, wy] = toScreen(yHoriz + gap * 0.6, 0);
+    ctx.fillText('W', wx, wy);
+    reserveText('W', wx, wy, 'center', 'middle');
+  }
+
+  // Live compass: the chart is turned so the direction you face is at the
+  // bottom edge (planisphere-style, so left/right match the real sky).
+  if (view && view.facingAz != null && zenithCentered) {
+    const r = dtor(himaus) * STRETCH * scale;
+    const y0 = cy + r;
+    ctx.fillStyle = theme.print ? '#b00' : '#ffcc55';
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, y0 - 16); ctx.lineTo(cx + 9, y0 - 16); ctx.lineTo(cx, y0 - 4);
+    ctx.closePath(); ctx.fill();
+    ctx.font = `bold ${Math.max(12, size * 0.028) * fs}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('facing ' + compassPoint(view.facingAz), cx, y0 - 20);
+    reserveText('facing ' + compassPoint(view.facingAz), cx, y0 - 20, 'center', 'bottom');
+  }
+
+  // Stars
+  if (displayFlags.stars && data.stars) {
+    ctx.fillStyle = theme.starColor || '#fff';
+    for (let i = 0; i < data.stars.length; i++) {
+      const s = data.stars[i];
+      const mag = s.magByte * MAGNEH;
+      if (mag > grenz + 1.5) continue;
+
+      const rec = s.raRaw * DECLEH;
+      const dec = dtor(-90) + s.decRaw * DECLEH;
+      const p = projection(rec, dec, projVars);
+      if (!p.visible) continue;
+
+      const [sx, sy] = toScreen(p.x, p.y);
+      const drawR = starRadius(mag, params, size, !!theme.print);
+
+      // Brightness-based color (screen); print uses a solid dark dot
+      if (theme.starColor) {
+        ctx.fillStyle = theme.starColor;
+      } else {
+        const brightness = starBrightness(mag, grenz);
+        const b = Math.floor(brightness * 255);
+        ctx.fillStyle = `rgb(${b},${b},${Math.min(255, b + 30)})`;
+      }
+
+      ctx.beginPath();
+      ctx.arc(sx, sy, drawR, 0, 2 * PI);
+      ctx.fill();
+
+      starsOnScreen.push({ index: i, sx, sy, screenR: drawR });
+      if (mag < 4.5) reserveDisk(sx, sy, drawR + 1);
+    }
+  }
+
+  // Star names
+  if (displayFlags.names && data.starNames) {
+    const nameFontSize = Math.max(9, size * 0.014) * fs;
+    ctx.font = `${nameFontSize}px sans-serif`;
+    ctx.fillStyle = theme.starNames;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const s of starsOnScreen) {
+      const info = data.starNames[s.index];
+      if (info && info.name) {
+        const vis = data.stars[s.index].magByte * MAGNEH - 1.5;
+        labelQueue.push({ text: info.name, font: ctx.font, color: theme.starNames,
+          x: s.sx, y: s.sy, r: s.screenR, prio: 10 + vis });
+      }
+    }
+  }
+
+  // Deep-sky objects (Messier catalogue), drawn with per-type atlas glyphs.
+  // No magnitude cut: this is a curated list of showpiece targets, and several
+  // (M76, M97) are fainter than the default limiting magnitude.
+  if (displayFlags.objects) {
+    const dsoR = Math.max(3, size * 0.006);
+    ctx.lineWidth = 1 * ls;
+    ctx.font = `${Math.max(9, size * 0.013) * fs}px sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    for (const m of MESSIER) {
+      const p = projection(m[1] * PI / 12, dtor(m[2]), projVars);
+      if (!p.visible) continue;
+      const [sx, sy] = toScreen(p.x, p.y);
+      ctx.strokeStyle = theme.objects;
+      ctx.fillStyle = theme.objects;
+      drawDsoGlyph(ctx, sx, sy, dsoR, m[4], ls);
+      reserveDisk(sx, sy, dsoR + 1);
+      labelQueue.push({ text: 'M' + m[0], font: ctx.font, color: theme.objects,
+        x: sx, y: sy, r: dsoR, prio: 20 });
+    }
+  }
+
+  // Sun, Moon and planets
+  if ((displayFlags.sun || displayFlags.planets || displayFlags.moon) && haveBodies) {
+    const labelFontSize = Math.max(11, size * 0.018) * fs;
+    ctx.font = `bold ${labelFontSize}px sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    // Pixels per radian of apparent size — the same linear scale the
+    // projection uses, so disks zoom with the field of view.
+    const pxPerRad = STRETCH * scale;
+    // Visibility floor: at wide fields the true disks are ~1px, so keep them
+    // findable as markers. Below ~10° FOV the true size takes over.
+    const minR = Math.max(3, size * 0.005);
+
+    const place = (pos) => {
+      const p = projection(pos.ra, pos.dec, projVars);
+      if (!p.visible) return null;
+      const [sx, sy] = toScreen(p.x, p.y);
+      return { sx, sy };
+    };
+
+    const sunScr = displayFlags.sun ? place(sunPos) : null;
+    const moonScr = displayFlags.moon ? place(moonPos) : null;
+    const rSun = Math.max(minR, sunPos.semi * pxPerRad);
+    const rMoon = Math.max(minR, moonPos.semi * pxPerRad);
+
+    // Eclipse state from true angular geometry (zoom-independent)
+    const eclipse = solarEclipseKind(sunPos, moonPos);
+    const eclipsing = eclipse !== null;
+
+    const strokeDisk = (x, y, r, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 2 * PI);
+      ctx.fill();
+      ctx.strokeStyle = theme.planetStroke;
+      ctx.lineWidth = 0.6 * ls;
+      ctx.stroke();
+    };
+
+    // --- Sun ---
+    if (sunScr) {
+      const style = PLANET_STYLES.Sun;
+      const col = theme.print ? style.printColor : style.color;
+      if (!theme.print && !eclipsing) {
+        const gc = style.glowColor;
+        const gr = Math.max(rSun * 2.5, minR * 3);
+        const grad = ctx.createRadialGradient(sunScr.sx, sunScr.sy, 0, sunScr.sx, sunScr.sy, gr);
+        grad.addColorStop(0, `rgba(${gc}, 0.55)`);
+        grad.addColorStop(1, `rgba(${gc}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sunScr.sx, sunScr.sy, gr, 0, 2 * PI);
+        ctx.fill();
+      }
+      strokeDisk(sunScr.sx, sunScr.sy, rSun, col);
+      reserveDisk(sunScr.sx, sunScr.sy, rSun);
+      labelQueue.push({ text: 'Sun', font: ctx.font, color: col, x: sunScr.sx, y: sunScr.sy, r: rSun + 1, prio: 0, force: true });
+    }
+
+    // --- Moon (drawn after the Sun, so it occults it) ---
+    if (moonScr) {
+      // Illuminated fraction from the Sun–Moon elongation: near new moon the
+      // disk goes dark by itself, which is exactly the eclipse case.
+      const k = (1 - Math.cos(angularSep(sunPos, moonPos))) / 2;
+      const bright = theme.print ? [119, 119, 136] : [232, 232, 240];
+      const dark = theme.print ? [90, 90, 100] : [42, 42, 52];
+      const mix = (i) => Math.round(dark[i] + (bright[i] - dark[i]) * k);
+      const silhouette = theme.print ? '#1a1a1a' : '#0b0b12';
+      const fill = eclipsing ? silhouette : `rgb(${mix(0)},${mix(1)},${mix(2)})`;
+
+      // Corona around a fully covered Sun (drawn under the lunar disk)
+      if (eclipse === 'Total' && !theme.print) {
+        const grad = ctx.createRadialGradient(
+          moonScr.sx, moonScr.sy, rMoon, moonScr.sx, moonScr.sy, rMoon * 2.8);
+        grad.addColorStop(0, 'rgba(255, 250, 230, 0.5)');
+        grad.addColorStop(1, 'rgba(255, 250, 230, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(moonScr.sx, moonScr.sy, rMoon * 2.8, 0, 2 * PI);
+        ctx.fill();
+      }
+
+      if (!theme.print && !eclipsing && k > 0.5) {
+        const gc = PLANET_STYLES.Moon.glowColor;
+        const gr = Math.max(rMoon * 2.5, minR * 3);
+        const grad = ctx.createRadialGradient(moonScr.sx, moonScr.sy, 0, moonScr.sx, moonScr.sy, gr);
+        grad.addColorStop(0, `rgba(${gc}, ${0.5 * k})`);
+        grad.addColorStop(1, `rgba(${gc}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(moonScr.sx, moonScr.sy, gr, 0, 2 * PI);
+        ctx.fill();
+      }
+
+      strokeDisk(moonScr.sx, moonScr.sy, rMoon, fill);
+      reserveDisk(moonScr.sx, moonScr.sy, rMoon);
+      labelQueue.push({ text: 'Moon', font: ctx.font, x: moonScr.sx, y: moonScr.sy, r: rMoon + 1, prio: 0, force: true,
+        color: theme.print ? PLANET_STYLES.Moon.printColor : PLANET_STYLES.Moon.color });
+    }
+
+    // --- Planets (true disks are sub-arcsecond; keep fixed marker dots) ---
+    if (displayFlags.planets) {
+      for (const name of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']) {
+        const pos = topoBody(name, vars, obs);
+        const scr = place(pos);
+        if (!scr) continue;
+        const style = PLANET_STYLES[name];
+        const col = theme.print ? style.printColor : style.color;
+        strokeDisk(scr.sx, scr.sy, style.size, col);
+        reserveDisk(scr.sx, scr.sy, style.size);
+        labelQueue.push({ text: name, font: ctx.font, color: col, x: scr.sx, y: scr.sy, r: style.size + 1, prio: 1, force: true });
+      }
+    }
+  }
+
+  // Constellation lines
+  if (displayFlags.constellations && data.contours && data.stars) {
+    ctx.strokeStyle = intensify(theme.constLines, params.constBright, theme.print);
+    ctx.lineWidth = 0.7 * ls;
+    for (const [fromIdx, toIdx] of data.contours) {
+      if (fromIdx >= data.stars.length || toIdx >= data.stars.length) continue;
+      const s1 = data.stars[fromIdx];
+      const s2 = data.stars[toIdx];
+
+      const rec1 = s1.raRaw * DECLEH;
+      const dec1 = dtor(-90) + s1.decRaw * DECLEH;
+      const rec2 = s2.raRaw * DECLEH;
+      const dec2 = dtor(-90) + s2.decRaw * DECLEH;
+
+      const p1 = projection(rec1, dec1, projVars);
+      const p2 = projection(rec2, dec2, projVars);
+      if (!p1.visible || !p2.visible) continue;
+
+      const [x1, y1] = toScreen(p1.x, p1.y);
+      const [x2, y2] = toScreen(p2.x, p2.y);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+  }
+
+  // Constellation names
+  if (displayFlags.constellations) {
+    const constFontSize = Math.max(10, size * 0.016) * fs;
+    ctx.font = `italic ${constFontSize}px sans-serif`;
+    ctx.fillStyle = intensify(theme.constNames, params.constBright, theme.print);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const drawn = new Set();
+    for (const [raH, decDeg, abbr, name] of CONSTELLATIONS) {
+      if (drawn.has(abbr)) continue;
+      const rec = raH * 2 * PI / 24;
+      const dec = dtor(decDeg);
+      const p = projection(rec, dec, projVars);
+      if (!p.visible) continue;
+      const [sx, sy] = toScreen(p.x, p.y);
+      drawn.add(abbr);
+      labelQueue.push({ text: name, font: ctx.font, color: ctx.fillStyle, x: sx, y: sy, center: true, prio: 11.5 });
+    }
+  }
+
+  // Ecliptic
+  if (displayFlags.ecliptic && ecliptic) {
+    ctx.strokeStyle = theme.ecliptic;
+    ctx.lineWidth = 0.8 * ls;
+    ctx.setLineDash([4, 4]);
+    let moved = false;
+    ctx.beginPath();
+    for (let i = 0; i <= ECLIPTICPOINTS; i++) {
+      const idx = i % ECLIPTICPOINTS;
+      const p = projection(ecliptic[idx][0], ecliptic[idx][1], projVars);
+      if (p.visible) {
+        const [sx, sy] = toScreen(p.x, p.y);
+        if (!moved) { ctx.moveTo(sx, sy); moved = true; }
+        else ctx.lineTo(sx, sy);
+      } else {
+        moved = false;
+      }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Equator
+  if (displayFlags.equator) {
+    ctx.strokeStyle = theme.equator;
+    ctx.lineWidth = 0.8 * ls;
+    ctx.setLineDash([4, 4]);
+    let moved = false;
+    ctx.beginPath();
+    for (let i = 0; i <= ECLIPTICPOINTS; i++) {
+      const ra = dtor((i % ECLIPTICPOINTS) * 360 / ECLIPTICPOINTS);
+      const p = projection(ra, 0.000001, projVars);
+      if (p.visible) {
+        const [sx, sy] = toScreen(p.x, p.y);
+        if (!moved) { ctx.moveTo(sx, sy); moved = true; }
+        else ctx.lineTo(sx, sy);
+      } else {
+        moved = false;
+      }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Edit lines (from constellation editor)
+  if (editLines && editLines.length > 0 && data.stars) {
+    for (const line of editLines) {
+      const s1 = data.stars[line.from];
+      const s2 = data.stars[line.to];
+      if (!s1 || !s2) continue;
+
+      const rec1 = s1.raRaw * DECLEH;
+      const dec1 = dtor(-90) + s1.decRaw * DECLEH;
+      const rec2 = s2.raRaw * DECLEH;
+      const dec2 = dtor(-90) + s2.decRaw * DECLEH;
+
+      const p1 = projection(rec1, dec1, projVars);
+      const p2 = projection(rec2, dec2, projVars);
+      if (!p1.visible || !p2.visible) continue;
+
+      const [x1, y1] = toScreen(p1.x, p1.y);
+      const [x2, y2] = toScreen(p2.x, p2.y);
+
+      ctx.strokeStyle = line.color === 'green' ? '#00ff00' : '#ff0000';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+  }
+
+  // Date/location label (drawn last) keeps its corner clear
+  if (displayFlags.text) {
+    ctx.font = `${Math.max(11, size * 0.018) * fs}px sans-serif`;
+    reserveText(chartLabelText(params), 10, 10, 'left', 'top');
+  }
+  placeLabels(ctx, labelQueue, reserved, W, H);
+
+  // Live Sky: shade everything below the true horizon as ground, so the
+  // "window" reads like the real view (stars below the horizon stay faintly
+  // visible underneath).
+  if (liveSky) {
+    const phi = vars.rgeob, lst = vars.rsidtime;
+    const sp = Math.sin(phi), cp = Math.cos(phi);
+    const altAzToScreen = (A, h) => {
+      // ENU direction (east, north, up) for azimuth A and altitude h → hour-angle frame → RA/Dec
+      const e = Math.sin(A) * Math.cos(h), n = Math.cos(A) * Math.cos(h), u = Math.sin(h);
+      const x = -n * sp + u * cp, y = -e, z = n * cp + u * sp;
+      const p = projection(lst - Math.atan2(y, x), Math.asin(Math.max(-1, Math.min(1, z))), projVars);
+      return p.visible ? toScreen(p.x, p.y) : null;
+    };
+    const NS = 720;
+    const pts = [];
+    for (let k = 0; k < NS; k++) pts.push(altAzToScreen((k / NS) * 2 * PI, 0));
+    // Rotate the ring so it starts on an invisible sample, then take the visible run
+    let start = pts.findIndex(q => !q);
+    const ring = start < 0 ? pts : pts.slice(start).concat(pts.slice(0, start));
+    const runStart = ring.findIndex(q => q);
+    const run = [];
+    if (runStart >= 0) for (let k = runStart; k < ring.length && ring[k]; k++) run.push(ring[k]);
+    ctx.save();
+    ctx.fillStyle = theme.print ? 'rgba(120,110,90,0.25)' : 'rgba(18,28,16,0.72)';
+    // even-odd point-in-polygon, in CSS pixels
+    const contains = (poly, pt) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    };
+    if (start < 0) {
+      // Zoomed out far enough that the whole horizon is on screen as a closed
+      // loop: the ground is either inside the loop or everything outside it.
+      // Test a point just below the horizon to find out which.
+      const below = altAzToScreen(0, dtor(-2));
+      const loop = new Path2D();
+      run.forEach((q, i) => (i ? loop.lineTo(q[0], q[1]) : loop.moveTo(q[0], q[1])));
+      loop.closePath();
+      // (an invisible test point lies beyond the field, which is outside the loop)
+      if (below && contains(run, below)) {
+        ctx.fill(loop);
+      } else {
+        const outside = new Path2D();
+        outside.rect(0, 0, W, H);
+        outside.addPath(loop);
+        ctx.fill(outside, 'evenodd');
+      }
+    } else if (run.length >= 2) {
+      // The horizon is an arc whose ends meet the edge of the visible field.
+      // Close it two ways: out from each end along rays from the chart centre,
+      // then round a circle well off-screen, one way or the other. The two
+      // regions never self-intersect (the arc can be U-shaped when zoomed
+      // out); fill the one that contains a point just below the horizon.
+      const f = run[0], g = run[run.length - 1];
+      const far = 4 * Math.max(W, H);
+      const ang = q => Math.atan2(q[1] - cy, q[0] - cx);
+      const tf = ang(f), tg = ang(g);
+      const region = (ccw) => {
+        let sweep = tf - tg; // from g's angle back round to f's angle
+        if (ccw) { while (sweep <= 0) sweep += 2 * PI; } else { while (sweep >= 0) sweep -= 2 * PI; }
+        const poly = run.slice();
+        const steps = 96;
+        for (let k = 0; k <= steps; k++) {
+          const t = tg + sweep * k / steps;
+          poly.push([cx + far * Math.cos(t), cy + far * Math.sin(t)]);
+        }
+        return poly;
+      };
+      const mid = (start < 0 ? 0 : start) + runStart + Math.floor(run.length / 2);
+      const Amid = ((mid % NS) / NS) * 2 * PI;
+      const below = altAzToScreen(Amid, dtor(-2)) || altAzToScreen(Amid, dtor(-0.5));
+      if (below) {
+        const a = region(true), b = region(false);
+        const poly = contains(a, below) ? a : b;
+        ctx.beginPath();
+        poly.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (view.centerAlt != null && view.centerAlt < 0) {
+      ctx.fillRect(0, 0, W, H); // looking at the ground
+    }
+    ctx.restore();
+    // keep the horizon line and its compass points crisp on top of the ground
+    if (displayFlags.horizon && run.length >= 2) {
+      ctx.strokeStyle = theme.horizon;
+      ctx.lineWidth = 1 * ls;
+      ctx.beginPath();
+      run.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+      if (start < 0) ctx.closePath(); // whole horizon on screen: no gap in the loop
+      ctx.stroke();
+      ctx.fillStyle = theme.nsew;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (const [lbl, x, y] of horizonLabels) {
+        ctx.font = `${lbl.length === 1 ? 'bold ' : ''}${Math.max(12, size * 0.03) * fs}px sans-serif`;
+        ctx.fillText(lbl, x, y + 4);
+      }
+    }
+  }
+
+  // Text overlay
+  if (displayFlags.text) {
+    const txt = chartLabelText(params);
+    const fontSize = Math.max(11, size * 0.018) * fs;
+    ctx.font = `${fontSize}px sans-serif`;
+    ctx.fillStyle = theme.text;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(txt, 10, 10);
+  }
+
+  return starsOnScreen;
+}
+
+// ============================================================
+// Mini world-map overlay (shown during drag)
+// ============================================================
+// Coastlines as [lon, lat] rings, generalised to roughly 2-3 degrees — about
+// the limit that is legible at this map's scale.
+const CONTINENTS = [
+  // --- North America (mainland incl. Central America, Hudson Bay traced) ---
+  [[-168,65.7],[-164,68.0],[-156.5,71.4],[-148,70.2],[-141,69.6],[-133,69.3],
+   [-128,70.1],[-124,69.4],[-115,68.8],[-106,68.4],[-98,68.5],[-94,66.5],
+   [-87,66.5],[-82,64.5],[-78,62.5],[-77,58.5],[-79,55.5],[-79,51.5],[-82,52.5],
+   [-85,55.5],[-89,56.8],[-93,58.5],[-94,60.0],[-92,62.0],[-88,64.0],[-85,63.0],
+   [-80,62.5],[-70,61.5],[-64,60.0],[-64,57.5],[-61,55.5],[-56,53.5],[-56,51.5],
+   [-59,49.5],[-64,48.5],[-66,45.5],[-70,43.5],[-71,41.5],[-74,40.5],[-76,37.0],
+   [-76,35.0],[-81,31.5],[-80,25.5],[-82,27.5],[-84,30.0],[-88,30.3],[-94,29.5],
+   [-97,26.5],[-95,22.0],[-92,18.5],[-90,21.5],[-87,21.5],[-88,18.5],[-84,16.0],
+   [-83,9.5],[-79,9.0],[-77,8.0],[-83,13.0],[-87,13.5],[-92,15.0],[-96,16.0],
+   [-101,17.0],[-105,20.5],[-105,23.0],[-109,23.5],[-112,26.5],[-114,29.0],
+   [-114,31.5],[-117,32.5],[-121,34.5],[-122,37.0],[-124,40.5],[-124,46.5],
+   [-123,48.5],[-128,51.5],[-131,54.5],[-136,58.0],[-140,60.0],[-146,60.5],
+   [-152,59.0],[-158,56.0],[-162,58.5],[-165,60.5],[-168,65.7]],
+  // --- South America ---
+  [[-81,-4.5],[-80,-6.0],[-77,-12.0],[-71,-17.5],[-70,-20.0],[-71,-24.0],
+   [-72,-30.0],[-73,-37.0],[-74,-42.0],[-75,-46.5],[-75,-50.0],[-70,-53.5],
+   [-68,-55.0],[-65,-54.5],[-68,-50.5],[-66,-46.0],[-63,-41.0],[-57,-38.5],
+   [-56,-34.5],[-53,-33.0],[-48,-28.5],[-45,-24.0],[-40,-21.5],[-39,-17.5],
+   [-37,-11.5],[-35,-8.0],[-38,-5.5],[-44,-2.5],[-48,-0.5],[-50,0.5],[-52,4.5],
+   [-58,6.5],[-62,8.5],[-66,10.5],[-72,11.5],[-75,9.5],[-77,8.0],[-79,9.0],
+   [-80,2.0],[-80,-2.0],[-81,-4.5]],
+  // --- Africa ---
+  [[-17.5,14.7],[-16.5,19.5],[-14,21.0],[-13,27.5],[-9.5,30.0],[-6,35.5],
+   [-2,35.5],[3,36.8],[8,37.2],[10,34.0],[15,32.0],[20,31.0],[25,32.0],
+   [29,31.0],[32,31.5],[34,28.0],[35,24.0],[37,21.0],[39,15.0],[43,12.5],
+   [47,11.5],[51,11.8],[51,7.0],[47,4.0],[43,0.0],[41,-2.0],[40,-6.0],
+   [40,-11.0],[38,-16.0],[35,-20.0],[33,-26.0],[31,-30.0],[27,-33.5],
+   [22,-34.5],[18,-34.5],[16,-29.0],[14,-23.0],[12,-17.0],[13,-11.0],
+   [12,-6.0],[9,-1.0],[9.5,4.0],[5,4.0],[0,5.5],[-4,5.0],[-8,4.5],[-11,6.5],
+   [-13,9.5],[-16,12.5],[-17.5,14.7]],
+  // --- Eurasia (one ring: Atlantic -> Arctic -> Pacific -> Indian -> Med) ---
+  [[-9.5,38.7],[-9,43.0],[-2,43.5],[-1,46.0],[-4,48.5],[-1,49.5],[3,51.5],
+   [5,53.5],[8,53.8],[8,57.5],[10,57.8],[12,56.0],[11,58.5],[5,58.5],[5,62.0],
+   [11,64.0],[14,67.5],[20,70.0],[28,71.0],[33,69.5],[40,66.0],[44,68.0],
+   [52,69.0],[60,70.0],[68,73.0],[74,73.0],[80,73.5],[86,76.0],[100,77.0],
+   [110,74.0],[113,73.5],[124,73.5],[129,71.5],[140,72.5],[150,72.0],
+   [160,70.0],[170,69.5],[180,68.5],[180,64.5],[172,62.5],[165,60.0],
+   [163,58.0],[162,56.5],[159,52.0],[156,51.0],[156,57.0],[153,59.0],
+   [142,59.0],[137,55.0],[141,53.0],[135,48.0],[131,43.5],[128,40.0],
+   [126,38.0],[126,34.5],[129,35.5],[129,38.5],[128,41.0],[122,40.0],
+   [119,37.5],[121,35.0],[122,31.5],[120,28.0],[117,24.0],[114,22.5],
+   [110,21.5],[108,21.5],[106,18.5],[109,13.0],[109,11.0],[105,9.0],
+   [103,10.5],[100,13.5],[100,8.0],[103,1.5],[100,6.5],[98,8.0],[98,12.0],
+   [96,16.0],[94,18.0],[91,22.0],[87,21.5],[85,19.5],[80,15.5],[80,10.0],
+   [77,8.1],[75,12.0],[73,16.0],[72,21.0],[68,23.5],[67,25.0],[64,25.5],
+   [61,25.2],[57,25.8],[56.4,26.6],[54,27.5],[52,28.5],[50,29.5],[48.5,30.2],
+   [48,29.0],[50.5,27.5],[51.5,25.0],[54,24.3],[56.4,25.6],[56.5,24.5],
+   [58,23.5],[59.8,22.5],[58.5,20.5],[55,17.5],[52,16.8],[45,13.5],[43.3,12.7],
+   [43,15.5],[39,21.0],[35,28.0],[34,31.3],[36,36.0],[33,36.2],[30,36.3],
+   [27,36.8],[26,38.5],[29,41.0],[35,42.0],[41,41.5],[38,44.5],[34,45.5],
+   [31,46.5],[29,45.5],[28,43.5],[28,41.5],[24,40.5],[23,38.0],[21,37.0],
+   [19,40.0],[16,42.5],[14,45.5],[12,45.5],[13,44.0],[16,41.5],[18,40.0],
+   [16,38.0],[15,38.0],[12,38.0],[15,40.0],[14,41.0],[11,42.5],[10,44.0],
+   [7,43.7],[3,43.0],[3,41.5],[0,39.0],[-1,37.5],[-5,36.0],[-7,37.0],[-9.5,38.7]],
+  // --- Greenland ---
+  [[-43,60.0],[-50,62.5],[-52,65.0],[-53,67.5],[-51,69.5],[-55,71.5],[-55,73.5],
+   [-58,75.5],[-63,76.5],[-68,77.5],[-73,78.5],[-70,80.0],[-65,81.5],[-55,83.0],
+   [-45,83.5],[-32,83.5],[-25,82.0],[-20,80.5],[-18,78.0],[-21,76.0],[-22,74.0],
+   [-24,72.5],[-28,70.5],[-32,68.5],[-37,66.0],[-40,63.5],[-43,60.0]],
+  // --- Great Britain / Ireland / Iceland ---
+  [[-5.0,50.0],[-3,51.5],[-5,51.6],[-4,53.3],[-3,54.5],[-5,55.0],[-5.5,57.5],
+   [-3,58.6],[-1.5,57.5],[-2,56.0],[0,54.0],[1.7,52.7],[1,51.4],[-1.5,50.7],[-5.0,50.0]],
+  [[-10.5,51.6],[-9,52.5],[-10,53.5],[-9.5,54.3],[-8,55.3],[-6,55.2],[-6,54.0],
+   [-6.2,52.2],[-8,51.5],[-10.5,51.6]],
+  [[-22.5,64.0],[-24,65.0],[-22,66.5],[-18,66.2],[-14.5,66.3],[-14,65.0],
+   [-18,63.4],[-21,63.9],[-22.5,64.0]],
+  // --- Scandinavian / Arctic islands ---
+  [[10,78],[17,78],[22,79],[20,80],[12,80],[10,78]],
+  [[52,71],[56,71],[62,73],[68,76],[66,77],[58,74],[53,72],[52,71]],
+  // --- Japan ---
+  [[130.9,31.0],[131.5,33.5],[134,34.3],[136,34.5],[137,34.6],[139,35.0],
+   [140.9,35.7],[141,38.3],[141.5,41.5],[140,41.5],[139,38.5],[137,37.3],
+   [133,35.5],[131,34.5],[130,33.0],[130.9,31.0]],
+  [[140,42.0],[141.5,42.5],[144,43.0],[145.5,43.5],[145,44.3],[142,45.5],
+   [141,44.5],[140,43.0],[140,42.0]],
+  // --- Madagascar / Sri Lanka ---
+  [[43.3,-22.3],[43.5,-17.5],[45,-15.8],[48,-13.4],[50,-15.5],[49.5,-17.5],
+   [47.5,-21.5],[45.5,-25.5],[44.5,-25.2],[43.3,-22.3]],
+  [[80,9.7],[81.3,8.5],[81.8,7.0],[81,6.0],[80,6.0],[79.7,8.0],[80,9.7]],
+  // --- Maritime SE Asia ---
+  [[95.3,5.5],[98,4.0],[100,2.5],[103,1.0],[105,-2.0],[106,-5.5],[104,-5.8],
+   [102,-4.5],[100,-2.5],[97,-0.5],[95,3.0],[95.3,5.5]],
+  [[105.5,-6.0],[108,-6.2],[111,-6.5],[113,-7.0],[114.5,-8.5],[112,-8.3],
+   [109,-7.7],[106,-7.0],[105.5,-6.0]],
+  [[109,1.5],[110,3.5],[113,4.5],[117,5.0],[119,5.5],[118,4.0],[117,1.0],
+   [117,-1.0],[116,-3.5],[114,-4.0],[110,-3.0],[109,-1.0],[109,1.5]],
+  [[119,-5.5],[120,-3.0],[120,-1.0],[121,0.5],[123,0.8],[125,1.5],[125,0.5],
+   [123,-0.5],[122,-3.0],[121,-4.0],[120,-5.5],[119,-5.5]],
+  [[120,18.5],[122,18.3],[122.5,17],[122,15],[121.5,14],[120.5,14],[120,15.5],
+   [119.8,16.5],[120,18.5]],
+  [[122,7],[124,7],[126,7],[126.5,8.5],[125,9.5],[123,9],[122,7]],
+  [[131,-1.0],[134,-2.0],[137,-2.0],[141,-2.5],[144,-3.5],[146,-5.0],[148,-6.5],
+   [150,-9.5],[147,-8.5],[144,-8.0],[141,-8.5],[138,-8.0],[134,-6.5],[132,-4.0],
+   [131,-1.0]],
+  // --- Australia / Tasmania / New Zealand ---
+  [[113.5,-22.0],[114,-26.0],[115,-30.0],[117.5,-35.0],[123,-34.0],[129,-32.0],
+   [134,-33.0],[136,-35.0],[138,-35.5],[140,-38.0],[144,-38.5],[147,-38.0],
+   [150,-37.5],[153,-32.0],[153,-28.0],[151,-24.0],[149,-21.0],[146,-19.0],
+   [145,-15.0],[142.5,-11.0],[141,-13.0],[140,-17.5],[137,-16.0],[136,-12.0],
+   [132,-11.0],[130,-12.5],[129,-15.0],[125,-14.0],[122,-17.0],[120,-20.0],
+   [117,-21.0],[113.5,-22.0]],
+  [[145,-41.0],[148,-41.0],[148,-43.0],[146,-43.5],[145,-42.5],[145,-41.0]],
+  [[172.7,-34.4],[174,-35.5],[175,-37],[176.5,-37.5],[178,-37.5],[177.5,-39.5],
+   [176,-40.5],[174.8,-41.5],[174,-40.5],[173,-39],[172.7,-34.4]],
+  [[172,-40.5],[174,-41.5],[173,-43],[171,-44.5],[170,-46],[168,-46.7],
+   [166.5,-45.8],[168,-44],[170,-42.5],[172,-40.5]],
+  // --- Caribbean ---
+  [[-84.9,21.9],[-82,23.2],[-79,22.5],[-77,20.7],[-74.2,20.2],[-77,19.9],
+   [-80,21.9],[-84.9,21.9]],
+  [[-74,18.5],[-71,19.9],[-68.3,19.0],[-68.5,18.2],[-71.7,18.2],[-74,18.5]],
+  // --- Antarctica (closed along the bottom edge of the map) ---
+  [[-180,-72],[-160,-74],[-140,-74],[-120,-73],[-100,-73],[-80,-72],[-65,-68],
+   [-60,-63],[-58,-64],[-62,-68],[-70,-72],[-45,-76],[-30,-77],[-15,-72],
+   [0,-70],[15,-70],[30,-68],[45,-67],[60,-67],[75,-67],[90,-66],[105,-66],
+   [120,-66],[135,-66],[150,-70],[165,-72],[170,-73],[175,-78],[180,-78],
+   [180,-85],[-180,-85],[-180,-72]],
+];
+
+// Inland seas punched back out of the landmasses above
+const LAKES = [
+  // Caspian Sea
+  [[47.5,44.5],[49,46.5],[51.5,45],[53,42],[54,41],[53.5,38],[52,37],[49.5,37.5],
+   [49,40],[47.8,42],[47.5,44.5]],
+];
+
+function drawMiniMap(canvas, lat, lon) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Ocean background
+  ctx.fillStyle = 'rgba(5, 15, 40, 0.88)';
+  ctx.fillRect(0, 0, W, H);
+
+  function toXY(lo, la) {
+    return [(lo + 180) / 360 * W, (90 - la) / 180 * H];
+  }
+
+  const tracePoly = (poly) => {
+    ctx.beginPath();
+    const [x0, y0] = toXY(poly[0][0], poly[0][1]);
+    ctx.moveTo(x0, y0);
+    for (let i = 1; i < poly.length; i++) {
+      const [x, y] = toXY(poly[i][0], poly[i][1]);
+      ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  };
+
+  // Scale strokes/markers with the backing-store resolution
+  const s = W / 200;
+
+  // Continents
+  ctx.fillStyle = 'rgba(62, 104, 62, 0.85)';
+  ctx.strokeStyle = 'rgba(110, 165, 110, 0.7)';
+  ctx.lineWidth = 0.5 * s;
+  ctx.lineJoin = 'round';
+  for (const c of CONTINENTS) {
+    tracePoly(c);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Inland seas, painted back in the ocean colour
+  ctx.fillStyle = 'rgba(5, 15, 40, 0.95)';
+  ctx.strokeStyle = 'rgba(70, 110, 70, 0.5)';
+  for (const l of LAKES) {
+    tracePoly(l);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Equator line
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 0.5 * s;
+  ctx.beginPath();
+  ctx.moveTo(0, H / 2);
+  ctx.lineTo(W, H / 2);
+  ctx.stroke();
+
+  // Position marker (negate lon: code uses negative=east, map uses positive=east)
+  const [px, py] = toXY(-lon, lat);
+  ctx.fillStyle = '#ff4444';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5 * s;
+  ctx.beginPath();
+  ctx.arc(px, py, 4 * s, 0, 2 * PI);
+  ctx.fill();
+  ctx.stroke();
+
+  // Crosshair
+  ctx.strokeStyle = 'rgba(255,100,100,0.5)';
+  ctx.lineWidth = 0.5 * s;
+  ctx.beginPath();
+  ctx.moveTo(px, 0); ctx.lineTo(px, H);
+  ctx.moveTo(0, py); ctx.lineTo(W, py);
+  ctx.stroke();
+
+  // Border
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.lineWidth = 1 * s;
+  ctx.strokeRect(0.5 * s, 0.5 * s, W - s, H - s);
+}
+
+// ============================================================
+// React Components
+// ============================================================
+
+// A row of sample stars, magnitude −1 to 6, drawn with the settings being edited.
+function StarScalePreview({ params, chartPx }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const mags = [-1, 0, 1, 2, 3, 4, 5, 6], step = 30, w = mags.length * step, h = 40;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    mags.forEach((vis, i) => {
+      const stored = vis + 1.5, x = step / 2 + i * step, shown = vis <= params.grenz;
+      if (shown) {
+        const b = Math.floor(starBrightness(stored, params.grenz) * 255);
+        ctx.fillStyle = `rgb(${b},${b},${Math.min(255, b + 30)})`;
+        ctx.beginPath(); ctx.arc(x, 14, starRadius(stored, params, chartPx || 600), 0, 2 * PI); ctx.fill();
+      }
+      ctx.fillStyle = shown ? '#999' : '#444';
+      ctx.fillText(vis < 0 ? '\u2212' + (-vis) : String(vis), x, 36);
+    });
+  }, [params.grenz, params.starSize, params.starContrast, chartPx]);
+  return <canvas ref={ref} className="star-scale" title="Magnitude −1 to 6 with these settings" />;
+}
+
+// Sliders apply as they move. Number fields apply on Enter, when the field
+// loses focus, or right away when changed with the spinner / arrow keys
+// (those input events carry no inputType; typing does).
+function SettingsPanel({ params, setParams, onApply, chartPx }) {
+  const [local, setLocal] = useState({ ...params });
+  const focusedRef = useRef(null);
+
+  // Follow outside changes (animation, Live, drag) without clobbering the
+  // field the user is typing in.
+  useEffect(() => {
+    setLocal(prev => {
+      const next = { ...params };
+      const f = focusedRef.current;
+      if (f) next[f] = prev[f];
+      return next;
+    });
+  }, [params]);
+
+  const commit = (patch) => {
+    const keys = Object.keys(patch).filter(k => patch[k] !== params[k]);
+    if (!keys.length) return;
+    setParams(prev => ({ ...prev, ...patch }));
+    onApply(keys);
+  };
+
+  const parse = (key, raw) => {
+    const v = INT_KEYS.has(key) ? parseInt(raw, 10) : parseFloat(raw);
+    return Number.isFinite(v) ? v : null;
+  };
+
+  const commitField = (key) => {
+    const v = parse(key, local[key]);
+    if (v === null) setLocal(prev => ({ ...prev, [key]: params[key] }));
+    else commit({ [key]: v });
+  };
+
+  const numField = (key, extra = {}) => (
+    <input type="number" {...extra} value={local[key]}
+      onFocus={() => { focusedRef.current = key; }}
+      onChange={e => {
+        const raw = e.target.value;
+        setLocal(prev => ({ ...prev, [key]: raw }));
+        if (!e.nativeEvent.inputType) { const v = parse(key, raw); if (v !== null) commit({ [key]: v }); }
+      }}
+      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitField(key); } }}
+      onBlur={() => { focusedRef.current = null; commitField(key); }} />
+  );
+
+  const slider = (key, min, max, step, dflt) => (
+    <input type="range" min={min} max={max} step={step} value={params[key] ?? dflt}
+      onChange={e => commit({ [key]: parseFloat(e.target.value) })} />
+  );
+
+  return (
+    <div className="panel-section">
+      <h3>Settings</h3>
+      <label>Max Magnitude (faintest stars shown)</label>
+      <div className="slider-field">
+        {slider('grenz', 1, 8, 0.1, 6.5)}
+        {numField('grenz', { step: 0.1 })}
+      </div>
+
+      <div className="field-row">
+        <div><label>Star Size <span className="range-val">{(params.starSize || 1).toFixed(2)}×</span></label>
+          {slider('starSize', 0.5, 2, 0.05, 1)}</div>
+        <div><label>Contrast <span className="range-val">{(params.starContrast || 1.8).toFixed(1)}</span></label>
+          {slider('starContrast', 0.8, 3, 0.1, 1.8)}</div>
+      </div>
+      <StarScalePreview params={params} chartPx={chartPx} />
+
+      <label>Field of View (deg)</label>
+      {numField('himaus', { step: 5 })}
+
+      <div className="field-row">
+        <div><label>Latitude</label>{numField('geob', { step: 1 })}</div>
+        <div><label>Longitude</label>{numField('geol', { step: 1 })}</div>
+      </div>
+
+      <label>Time Zone Meridian</label>
+      {numField('geolzone', { step: 1 })}
+
+      <div className="field-row">
+        <div><label>Day</label>{numField('tag', { min: 1, max: 31 })}</div>
+        <div><label>Month</label>{numField('mon', { min: 1, max: 12 })}</div>
+        <div><label>Year</label>{numField('jar')}</div>
+      </div>
+
+      <div className="field-row">
+        <div><label>Hour</label>{numField('std', { min: 0, max: 24 })}</div>
+        <div><label>Min</label>{numField('min', { min: 0, max: 59 })}</div>
+        <div><label>Sec</label>{numField('sec', { min: 0, max: 59 })}</div>
+      </div>
+
+      <button onClick={() => {
+        const now = new Date();
+        commit({
+          tag: now.getDate(),
+          mon: now.getMonth() + 1,
+          jar: now.getFullYear() % 100,
+          std: now.getHours(),
+          min: now.getMinutes(),
+          sec: now.getSeconds(),
+        });
+      }}>Use Current Time</button>
+    </div>
+  );
+}
+const INT_KEYS = new Set(['tag', 'mon', 'jar', 'std', 'min', 'sec']);
+
+// Readability settings, mainly for using the chart outdoors at night.
+function FormatPanel({ params, setParams, onApply }) {
+  const set = (key, v) => {
+    setParams(prev => ({ ...prev, [key]: v }));
+    saveFormat({ ...params, [key]: v });
+    onApply([key]);
+  };
+  const row = (key, label, min, max, step, fmt) => (
+    <>
+      <label>{label} <span className="range-val">{fmt(params[key] || 1)}</span></label>
+      <input type="range" min={min} max={max} step={step} value={params[key] || 1}
+        onChange={e => set(key, parseFloat(e.target.value))} />
+    </>
+  );
+  const pct = v => Math.round(v * 100) + '%';
+  return (
+    <div className="panel-section">
+      <h3>Format</h3>
+      {row('fontScale', 'Font Size', 0.7, 2.5, 0.05, pct)}
+      {row('lineWidth', 'Line Width', 0.5, 4, 0.1, v => v.toFixed(1) + '×')}
+      {row('constBright', 'Constellation Brightness', 0.5, 3, 0.1, pct)}
+      <p style={{fontSize:'11px',color:'#888',margin:'6px 0'}}>Also used for printing. Remembered in this browser.</p>
+      <button onClick={() => {
+        setParams(prev => ({ ...prev, ...FORMAT_DEFAULTS }));
+        saveFormat(FORMAT_DEFAULTS);
+        onApply(FORMAT_KEYS);
+      }}>Reset</button>
+    </div>
+  );
+}
+
+function StarInfoPanel({ star, starIndex, nameInfo }) {
+  if (!star) return (
+    <div className="panel-section">
+      <h3>Star Query</h3>
+      <p style={{fontSize:'12px',color:'#666'}}>Click on a star in the chart to see its details.</p>
+    </div>
+  );
+
+  const ra = rtod(star.raRaw * DECLEH) * 24 / 360;
+  const dec = -90 + rtod(star.decRaw * DECLEH);
+  const mag = star.magByte * MAGNEH - 1.5;
+
+  return (
+    <div className="panel-section">
+      <h3>Star Query</h3>
+      <div className="star-info">
+        {nameInfo && nameInfo.name && <div className="info-row"><span className="info-label">Name</span><span className="info-value">{nameInfo.name}</span></div>}
+        {nameInfo && nameInfo.bez && <div className="info-row"><span className="info-label">Designation</span><span className="info-value">{nameInfo.bez}</span></div>}
+        {nameInfo && nameInfo.sternbild && <div className="info-row"><span className="info-label">Constellation</span><span className="info-value">{nameInfo.sternbild}</span></div>}
+        <div className="info-row"><span className="info-label">Catalog #</span><span className="info-value">{starIndex}</span></div>
+        <div className="info-row"><span className="info-label">Right Asc.</span><span className="info-value">{ra.toFixed(4)} h</span></div>
+        <div className="info-row"><span className="info-label">Declination</span><span className="info-value">{dec.toFixed(4)}&deg;</span></div>
+        <div className="info-row"><span className="info-label">Magnitude</span><span className="info-value">{mag.toFixed(2)}</span></div>
+      </div>
+    </div>
+  );
+}
+
+function ConstellationEditor({ data, contours, setContours, editLines, setEditLines, selectedStars, setSelectedStars }) {
+  const [mode, setMode] = useState(null); // null | 'first' | 'second'
+
+  useEffect(() => {
+    if (selectedStars.length === 1) {
+      setMode('second');
+    } else if (selectedStars.length >= 2) {
+      setMode(null);
+    } else {
+      setMode('first');
+    }
+  }, [selectedStars]);
+
+  const s1 = selectedStars[0] != null ? data.stars[selectedStars[0]] : null;
+  const s2 = selectedStars[1] != null ? data.stars[selectedStars[1]] : null;
+
+  const lineExists = s1 && s2 && contours.some(([a, b]) =>
+    (a === selectedStars[0] && b === selectedStars[1]) ||
+    (a === selectedStars[1] && b === selectedStars[0])
+  );
+
+  const addLine = () => {
+    if (selectedStars.length < 2) return;
+    const [a, b] = selectedStars;
+    setContours(prev => [...prev, [a, b]]);
+    setEditLines(prev => [...prev, { from: a, to: b, color: 'green' }]);
+    setSelectedStars([]);
+  };
+
+  const delLine = () => {
+    if (selectedStars.length < 2) return;
+    const [a, b] = selectedStars;
+    setContours(prev => prev.filter(([x, y]) =>
+      !((x === a && y === b) || (x === b && y === a))
+    ));
+    setEditLines(prev => [...prev, { from: a, to: b, color: 'red' }]);
+    setSelectedStars([]);
+  };
+
+  const formatStar = (s, idx) => {
+    if (!s) return '(none)';
+    const ra = rtod(s.raRaw * DECLEH) * 24 / 360;
+    const dec = -90 + rtod(s.decRaw * DECLEH);
+    return `#${idx} (${ra.toFixed(2)}h, ${dec.toFixed(1)}\u00B0)`;
+  };
+
+  return (
+    <div className="panel-section">
+      <h3>Constellation Editor</h3>
+      <p style={{fontSize:'11px',color:'#888',marginBottom:'6px'}}>Right-click on stars to select a pair, then add/delete a line.</p>
+      <div className="star-info">
+        <div className="info-row"><span className="info-label">Star 1</span><span className="info-value">{formatStar(s1, selectedStars[0])}</span></div>
+        <div className="info-row"><span className="info-label">Star 2</span><span className="info-value">{formatStar(s2, selectedStars[1])}</span></div>
+      </div>
+      {s1 && s2 && (
+        <div style={{marginTop:'6px', display:'flex', gap:'4px'}}>
+          <button disabled={lineExists} onClick={addLine}>Add Line</button>
+          <button disabled={!lineExists} onClick={delLine}>Delete Line</button>
+        </div>
+      )}
+      {editLines.length > 0 && (
+        <div className={`contour-status ${editLines[editLines.length-1].color === 'green' ? 'add' : 'del'}`}>
+          {editLines.length} edit(s) pending. Redraw to see final result.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ConstellationFiles({ data, setContours, onRedraw }) {
+  const files = data.constellationFiles || [];
+  if (files.length === 0) return null;
+
+  return (
+    <div className="panel-section">
+      <h3>Load Constellation</h3>
+      <div className="const-file-list">
+        {files.map(name => (
+          <button key={name} onClick={() => {
+            if (data.constellations[name]) {
+              setContours(data.constellations[name]);
+              onRedraw();
+            }
+          }}>{name}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function advanceTime(params, deltaSeconds) {
+  const fullYear = params.jar < 50 ? 2000 + params.jar : 1900 + params.jar;
+  // Keep fractional seconds: a 60 fps frame at slow speeds advances the sky by
+  // well under a second, which whole-second rounding used to throw away.
+  // Date only holds whole milliseconds, so carry the sub-millisecond remainder
+  // ourselves; otherwise hundreds of frames per second each drop a sliver.
+  const whole = Math.floor(params.sec);
+  const t = new Date(fullYear, params.mon - 1, params.tag, params.std, params.min, whole).getTime()
+          + (params.sec - whole) * 1000 + deltaSeconds * 1000;
+  const d = new Date(Math.floor(t));
+  const remMs = t - Math.floor(t);
+  return {
+    ...params,
+    tag: d.getDate(),
+    mon: d.getMonth() + 1,
+    jar: d.getFullYear() % 100,
+    std: d.getHours(),
+    min: d.getMinutes(),
+    sec: d.getSeconds() + (d.getMilliseconds() + remMs) / 1000,
+  };
+}
+
+function advanceLongitude(params, deltaDeg) {
+  let geol = params.geol + deltaDeg;
+  while (geol > 180) geol -= 360;
+  while (geol < -180) geol += 360;
+  return { ...params, geol };
+}
+
+function AnimationPanel({ mode, setMode, speed, setSpeed, playing, setPlaying }) {
+  const timePresets = [
+    { label: '1 min/s', value: 60 },
+    { label: '10 min/s', value: 600 },
+    { label: '1 hr/s', value: 3600 },
+    { label: '1 day/s', value: 86400 },
+  ];
+  const lonPresets = [
+    { label: '1°/s', value: 1 },
+    { label: '5°/s', value: 5 },
+    { label: '15°/s', value: 15 },
+    { label: '45°/s', value: 45 },
+  ];
+  const presets = mode === 'time' ? timePresets : lonPresets;
+  const unit = mode === 'time' ? 'sky-seconds / real second' : 'degrees / second';
+
+  return (
+    <div className="panel-section">
+      <h3>Animation</h3>
+      <label>Animate</label>
+      <select value={mode} onChange={e => setMode(e.target.value)}>
+        <option value="time">Time</option>
+        <option value="lon">Longitude</option>
+      </select>
+
+      <label>Speed ({unit})</label>
+      <input
+        type="number"
+        step={mode === 'time' ? 10 : 1}
+        value={speed}
+        onChange={e => setSpeed(parseFloat(e.target.value) || 0)}
+      />
+
+      <div style={{display:'flex',gap:'4px',marginTop:'4px',flexWrap:'wrap'}}>
+        {presets.map(p => (
+          <button
+            key={p.label}
+            style={{flex:'1 1 40%',margin:0}}
+            onClick={() => setSpeed(p.value)}
+          >{p.label}</button>
+        ))}
+      </div>
+
+      <button
+        style={{marginTop:'10px', background: playing ? '#6a3a3a' : '#3a6a3a'}}
+        onClick={() => setPlaying(!playing)}
+      >{playing ? 'Pause' : 'Play'}</button>
+
+      <p style={{fontSize:'11px',color:'#888',marginTop:'6px'}}>
+        {mode === 'time'
+          ? 'Advances the clock — watch the sky rotate over the night.'
+          : 'Sweeps the observer position east to west around the globe.'}
+        {' '}Use negative speed to reverse.
+      </p>
+    </div>
+  );
+}
+
+function ViewVarsPanel({ vars, params }) {
+  if (!vars) return null;
+  return (
+    <div className="panel-section">
+      <h3>View Variables</h3>
+      <div className="star-info">
+        <div className="info-row"><span className="info-label">Days since 1900</span><span className="info-value">{vars.dayssince1900}</span></div>
+        <div className="info-row"><span className="info-label">Longitude (h)</span><span className="info-value">{vars.hgeol.toFixed(5)}</span></div>
+        <div className="info-row"><span className="info-label">TZ Longitude (h)</span><span className="info-value">{vars.hgeolzone.toFixed(5)}</span></div>
+        <div className="info-row"><span className="info-label">Local Time (h)</span><span className="info-value">{vars.htime.toFixed(5)}</span></div>
+        <div className="info-row"><span className="info-label">Latitude (rad)</span><span className="info-value">{vars.rgeob.toFixed(5)}</span></div>
+        <div className="info-row"><span className="info-label">Greenwich Sid.T</span><span className="info-value">{vars.greenwichsidtime.toFixed(5)}</span></div>
+        <div className="info-row"><span className="info-label">Local Sid.T (rad)</span><span className="info-value">{vars.rsidtime.toFixed(5)}</span></div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// Toolbar dropdown — a button that opens a panel below it and
+// closes on outside click. `children` may be a render function
+// that receives a `close` callback (for select-and-close menus).
+// ============================================================
+function Dropdown({ label, title, menuStyle, children }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    // 'click', not mousedown/pointerdown: in the stacked phone menu the open
+    // dropdown is inline, so collapsing it on press would shift the layout
+    // and the tap would land on a different button.
+    document.addEventListener('click', onDown);
+    return () => document.removeEventListener('click', onDown);
+  }, [open]);
+
+  const close = () => setOpen(false);
+
+  return (
+    <div className="dropdown" ref={ref}>
+      <button className={open ? 'active' : ''} title={title} onClick={() => setOpen(o => !o)}>
+        {label}<span className="caret">&#9660;</span>
+      </button>
+      {open && (
+        <div className="dropdown-menu" style={menuStyle}>
+          {typeof children === 'function' ? children(close) : children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Display toggles grouped into the "Objects" dropdown
+const OBJECT_TOGGLES = [
+  ['stars', 'Stars'],
+  ['names', 'Star Names'],
+  ['objects', 'Deep-Sky (Messier)'],
+  ['sun', 'Sun'],
+  ['moon', 'Moon'],
+  ['planets', 'Planets'],
+  ['constellations', 'Constellations'],
+  ['horizon', 'Horizon Circle'],
+  ['nsew', 'Compass (NSEW)'],
+  ['ecliptic', 'Ecliptic'],
+  ['equator', 'Equator'],
+  ['text', 'Date/Location Label'],
+  ['worldmap', 'Location Map (always on)'],
+];
+const ALL_FLAG_KEYS = OBJECT_TOGGLES.map(([k]) => k);
+
+// ============================================================
+// Shareable-view URL parameters
+//   All chart settings + animation state can be encoded into the
+//   query string, so a link reproduces the exact scene. Params are
+//   parsed once at load; once the user interacts, the parameters
+//   their action affects are dropped from the address bar.
+// ============================================================
+const PARAM_KEYS = ['grenz','himaus','starSize','starContrast','fontScale','lineWidth','constBright','geob','geol','geolzone','tag','mon','jar','std','min','sec'];
+// Format settings (Format panel) are also remembered in this browser.
+const FORMAT_KEYS = ['fontScale', 'lineWidth', 'constBright'];
+const FORMAT_DEFAULTS = { fontScale: 1, lineWidth: 1, constBright: 1 };
+// Saved only when the user moves a Format slider, so opening someone's
+// shared link doesn't overwrite this browser's own format.
+function saveFormat(f) {
+  try {
+    const out = {};
+    for (const k of FORMAT_KEYS) out[k] = f[k] || 1;
+    localStorage.setItem('stars_format', JSON.stringify(out));
+  } catch (e) { /* ignore */ }
+}
+function loadFormat() {
+  try {
+    const f = JSON.parse(localStorage.getItem('stars_format') || '{}');
+    const out = {};
+    for (const k of FORMAT_KEYS) if (typeof f[k] === 'number' && f[k] > 0) out[k] = f[k];
+    return out;
+  } catch (e) { return {}; }
+}
+
+function parseSharedURL() {
+  if (typeof window === 'undefined' || !window.location.search) return null;
+  const sp = new URLSearchParams(window.location.search);
+  const keys = new Set();
+
+  const params = {};
+  for (const k of PARAM_KEYS) {
+    if (sp.has(k)) {
+      const v = parseFloat(sp.get(k));
+      if (!Number.isNaN(v)) { params[k] = v; keys.add(k); }
+    }
+  }
+
+  let flags = null;
+  if (sp.has('flags')) {
+    keys.add('flags');
+    const on = new Set((sp.get('flags') || '').split(',').filter(Boolean));
+    flags = {};
+    for (const f of ALL_FLAG_KEYS) flags[f] = on.has(f);
+  }
+
+  let anim = null;
+  if (sp.has('amode') || sp.has('aspeed') || sp.has('aplay') || sp.has('aspan')) {
+    anim = { mode: 'time', speed: undefined, playing: false, span: null };
+    if (sp.has('amode')) { anim.mode = sp.get('amode') === 'lon' ? 'lon' : 'time'; keys.add('amode'); }
+    if (sp.has('aspeed')) { const s = parseFloat(sp.get('aspeed')); if (!Number.isNaN(s)) anim.speed = s; keys.add('aspeed'); }
+    if (sp.has('aplay')) { anim.playing = sp.get('aplay') === '1'; keys.add('aplay'); }
+    // aspan: stop automatically after this much animation (sky-seconds in time
+    // mode, degrees in longitude mode), so a link can play a self-contained clip.
+    if (sp.has('aspan')) { const v = parseFloat(sp.get('aspan')); if (v > 0) anim.span = v; keys.add('aspan'); }
+  }
+
+  let lineset = null;
+  if (sp.has('lineset')) { lineset = sp.get('lineset'); keys.add('lineset'); }
+
+  let center = null;
+  if (sp.has('center')) {
+    const c = sp.get('center');
+    if (c === 'sun' || c === 'moon' || c === 'zenith') { center = c; keys.add('center'); }
+  }
+
+  if (keys.size === 0) return null;
+  return {
+    params: Object.keys(params).length ? params : null,
+    flags, anim, lineset, center, keys,
+  };
+}
+
+function buildShareURL(params, displayFlags, anim, linesetName, viewCenter) {
+  const r = (v) => Math.round(v * 10000) / 10000;
+  const sp = new URLSearchParams();
+  for (const k of PARAM_KEYS) {
+    if (FORMAT_KEYS.includes(k) && (params[k] || 1) === FORMAT_DEFAULTS[k]) continue;
+    sp.set(k, r(params[k]));
+  }
+  sp.set('flags', ALL_FLAG_KEYS.filter(f => displayFlags[f]).join(','));
+  if (anim) {
+    sp.set('amode', anim.mode);
+    sp.set('aspeed', r(anim.speed));
+    if (anim.playing) sp.set('aplay', '1');
+  }
+  if (linesetName) sp.set('lineset', linesetName);
+  if (viewCenter && viewCenter !== 'zenith') sp.set('center', viewCenter);
+  return window.location.origin + window.location.pathname + '?' + sp.toString();
+}
+
+// Parsed once at page load (before React mounts).
+const SHARED_VIEW = parseSharedURL();
+
+// ============================================================
+// Main App Component
+// ============================================================
+function App() {
+  const canvasRef = useRef(null);
+  const containerRef = useRef(null);
+  const starsOnScreenRef = useRef([]);
+  const [visibleCount, setVisibleCount] = useState(0);
+
+  // Drag state refs
+  const isDragging = useRef(false);
+  const dragStart = useRef({ x: 0, y: 0 });
+  const dragMoved = useRef(false);
+  // Touch pinch-to-zoom: active pointers on the canvas, and the pinch's
+  // starting finger distance + field of view (null when not pinching)
+  const pointersRef = useRef(new Map());
+  const pinchRef = useRef(null);
+  // A drag that the current mode doesn't allow (centred on Sun/Moon, or Live):
+  // we don't move anything, but tell the user why once they actually drag.
+  const lockedDragRef = useRef(null);
+  const [viewToast, setViewToast] = useState('');
+  const toastTimer = useRef(null);
+  const showToast = (msg) => {
+    setViewToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setViewToast(''), 3500);
+  };
+  const miniMapRef = useRef(null);
+
+  // Data state
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Contours can be modified by the editor
+  const [contours, setContours] = useState([]);
+
+  // Constellation file data
+  const [constFiles, setConstFiles] = useState({});
+
+  // Parameters (matching STARS.C defaults, or seeded from a shared link)
+  const [params, setParams] = useState(() => {
+    const now = new Date();
+    const base = {
+      grenz: 6.5,
+      himaus: 90,
+      starSize: 1,
+      starContrast: 1.8,
+      ...FORMAT_DEFAULTS,
+      ...loadFormat(),
+      geob: 48,
+      geol: -16,
+      geolzone: -15,
+      tag: now.getDate(),
+      mon: now.getMonth() + 1,
+      jar: now.getFullYear() % 100,
+      std: now.getHours(),
+      min: now.getMinutes(),
+      sec: now.getSeconds(),
+    };
+    return SHARED_VIEW && SHARED_VIEW.params ? { ...base, ...SHARED_VIEW.params } : base;
+  });
+
+  // Tracks which URL query keys still describe the current view; each is
+  // dropped from the address bar as soon as the user changes what it controls.
+  const sharedKeysRef = useRef(SHARED_VIEW ? SHARED_VIEW.keys : new Set());
+
+  const discardUrlKeys = useCallback((discardKeys) => {
+    const set = sharedKeysRef.current;
+    if (set.size === 0) return;
+    const url = new URL(window.location.href);
+    let changed = false;
+    for (const k of discardKeys) {
+      if (set.has(k)) { set.delete(k); url.searchParams.delete(k); changed = true; }
+    }
+    if (!changed) return;
+    const qs = url.searchParams.toString();
+    try {
+      window.history.replaceState(null, '', url.pathname + (qs ? '?' + qs : '') + url.hash);
+    } catch (e) { /* replaceState can be unavailable on some origins */ }
+  }, []);
+
+  // Try to get the user's geographic location via IP geolocation (works over
+  // HTTP). Skipped when a shared link already pins the location.
+  useEffect(() => {
+    if (SHARED_VIEW && SHARED_VIEW.params &&
+        (SHARED_VIEW.params.geob !== undefined || SHARED_VIEW.params.geol !== undefined)) return;
+    fetch('https://ipapi.co/json/')
+      .then(r => r.json())
+      .then(geo => {
+        if (geo.latitude != null && geo.longitude != null) {
+          const tzOffsetHours = -(new Date().getTimezoneOffset() / 60);
+          const tzMeridian = tzOffsetHours * 15;
+          setParams(prev => ({
+            ...prev,
+            geob: Math.round(geo.latitude * 100) / 100,
+            geol: Math.round(-geo.longitude * 100) / 100, // negative = east in this app
+            geolzone: Math.round(-tzMeridian),
+          }));
+        }
+      })
+      .catch(() => { /* keep defaults */ });
+  }, []);
+
+  // Display flags (or seeded from a shared link)
+  const [displayFlags, setDisplayFlags] = useState(() => {
+    const base = {
+      stars: true,
+      objects: false,
+      constellations: true,
+      horizon: true,
+      nsew: true,
+      names: true,
+      sun: true,
+      moon: true,
+      planets: true,
+      ecliptic: false,
+      equator: false,
+      text: true,
+      worldmap: false,
+    };
+    return SHARED_VIEW && SHARED_VIEW.flags ? { ...base, ...SHARED_VIEW.flags } : base;
+  });
+
+  // Currently loaded constellation line set (for sharing); null = as-persisted
+  const [linesetName, setLinesetName] = useState(SHARED_VIEW ? SHARED_VIEW.lineset : null);
+
+  // Projection center: 'zenith' (normal sky view) | 'sun' | 'moon'
+  const [viewCenter, setViewCenter] = useState(
+    (SHARED_VIEW && SHARED_VIEW.center) || 'zenith');
+
+  // Share dialog
+  const [showShare, setShowShare] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  // Panels
+  const [showSettings, setShowSettings] = useState(false);
+  const [showFormat, setShowFormat] = useState(false);
+  const [showQuery, setShowQuery] = useState(false);
+  const [showEditor, setShowEditor] = useState(false);
+  const [showVars, setShowVars] = useState(false);
+  const [showAnim, setShowAnim] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false); // phone-only stacked menu
+
+  // Animation state (or seeded from a shared link)
+  const sharedAnim = SHARED_VIEW && SHARED_VIEW.anim;
+  const [animMode, setAnimMode] = useState(sharedAnim ? sharedAnim.mode : 'time'); // 'time' | 'lon'
+  const [animSpeed, setAnimSpeed] = useState(sharedAnim && sharedAnim.speed !== undefined ? sharedAnim.speed : 60); // time: sky-sec/real-sec, lon: deg/sec
+  const [animPlaying, setAnimPlaying] = useState(sharedAnim ? sharedAnim.playing : false);
+  // Remaining animation budget from a link's aspan (null = run until stopped)
+  const animSpanRef = useRef(sharedAnim && sharedAnim.span ? sharedAnim.span : null);
+
+  // Star query state
+  const [selectedStar, setSelectedStar] = useState(null);
+  const [selectedStarIndex, setSelectedStarIndex] = useState(null);
+
+  // Constellation editor state
+  const [editLines, setEditLines] = useState([]);
+  const [kontStars, setKontStars] = useState([]);
+
+  // Computed variables
+  const vars = useMemo(() => fillAddVars(params), [params]);
+
+  // Live Sky state (declared here: the renderer below depends on it)
+  const sensorCapable = useMemo(() => typeof window !== 'undefined'
+    && 'DeviceOrientationEvent' in window
+    && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches, []);
+  const [liveOn, setLiveOn] = useState(false);
+  const [liveSub, setLiveSub] = useState('compass');
+  const [liveView, setLiveView] = useState(null);
+  const [liveInfo, setLiveInfo] = useState('');
+  const [liveMsg, setLiveMsg] = useState('');
+  const liveRef = useRef({});
+  const varsRef = useRef(null);
+  const paramsRef = useRef(null);
+  paramsRef.current = params;
+  varsRef.current = vars;
+  const ecliptic = useMemo(() => calcEcliptic(), []);
+
+  // Load binary data files
+  useEffect(() => {
+    (async () => {
+      try {
+        const [starsBuf, contBuf, dbfBuf] = await Promise.all([
+          loadBinaryFile('STARS.BIN'),
+          loadBinaryFile('CONTOUR.BIN'),
+          loadBinaryFile('DBF.BIN').catch(() => null),
+        ]);
+
+        const stars = parseStars(starsBuf);
+        const defaultContours = parseContours(contBuf);
+        const starNames = dbfBuf ? parseStarNames(dbfBuf, stars.length) : {};
+
+        // Try loading KBI files
+        const kbiNames = ['2BAEREN', 'FASCHING', 'KOMPLETT'];
+        const constellations = {};
+        const loadedNames = [];
+        for (const name of kbiNames) {
+          try {
+            const buf = await loadBinaryFile(`${name}.KBI`);
+            if (buf.length >= CONTOURRECLEN) {
+              constellations[name] = parseContours(buf);
+              loadedNames.push(name);
+            }
+          } catch (e) { /* optional files */ }
+        }
+
+        setData({
+          stars,
+          starNames,
+          constellations,
+          constellationFiles: loadedNames,
+        });
+
+        // Load contours from localStorage if available, otherwise use default
+        let saved = null;
+        try {
+          const json = localStorage.getItem('stars_contours');
+          if (json) saved = JSON.parse(json);
+        } catch (e) { /* ignore */ }
+        setContours(saved && Array.isArray(saved) ? saved : defaultContours);
+        setLoading(false);
+      } catch (e) {
+        setError(e.message);
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  // Persist contours to localStorage
+  useEffect(() => {
+    if (!loading) {
+      try { localStorage.setItem('stars_contours', JSON.stringify(contours)); } catch (e) { /* ignore */ }
+    }
+  }, [contours, loading]);
+
+  // Apply a constellation line set requested by a shared link (once data is ready)
+  useEffect(() => {
+    if (!data || !SHARED_VIEW || !SHARED_VIEW.lineset) return;
+    const name = SHARED_VIEW.lineset;
+    if (name === 'default') {
+      loadBinaryFile('CONTOUR.BIN').then(buf => setContours(parseContours(buf))).catch(() => {});
+    } else if (data.constellations[name]) {
+      setContours(data.constellations[name]);
+    }
+  }, [data]);
+
+  // Keep the location map visible whenever "always on" is enabled
+  useEffect(() => {
+    if (!miniMapRef.current) return;
+    if (displayFlags.worldmap) {
+      miniMapRef.current.style.display = 'block';
+      drawMiniMap(miniMapRef.current, params.geob, params.geol);
+    } else if (!isDragging.current) {
+      miniMapRef.current.style.display = 'none';
+    }
+    // `loading` matters: the canvas only mounts once loading finishes, so
+    // without it the map would never appear on a fresh load.
+  }, [displayFlags.worldmap, params.geob, params.geol, loading]);
+
+  // Resize canvas to fill container (window resize + container size changes e.g. side panel)
+  useEffect(() => {
+    const resize = () => {
+      if (!canvasRef.current || !containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasRef.current.width = rect.width * dpr;
+      canvasRef.current.height = rect.height * dpr;
+      canvasRef.current.getContext('2d').scale(dpr, dpr);
+      // Store logical size for rendering
+      canvasRef.current._logicalW = rect.width;
+      canvasRef.current._logicalH = rect.height;
+      redraw();
+    };
+    window.addEventListener('resize', resize);
+    const ro = new ResizeObserver(resize);
+    if (containerRef.current) ro.observe(containerRef.current);
+    resize();
+    return () => {
+      window.removeEventListener('resize', resize);
+      ro.disconnect();
+    };
+  }, [data, contours, params, displayFlags]);
+
+  const redraw = useCallback(() => {
+    if (!canvasRef.current || !data) return;
+    const canvas = canvasRef.current;
+    // Use logical dimensions for rendering
+    const logW = canvas._logicalW || canvas.width;
+    const logH = canvas._logicalH || canvas.height;
+
+    // Create a temporary object with logical dimensions for renderChart
+    const renderCanvas = {
+      width: logW,
+      height: logH,
+      getContext: () => canvas.getContext('2d'),
+    };
+
+    const dataWithContours = { ...data, contours };
+    starsOnScreenRef.current = renderChart(
+      renderCanvas, dataWithContours, params, displayFlags, vars, ecliptic, editLines,
+      SCREEN_THEME, liveOn ? 'zenith' : viewCenter, liveOn ? liveView : null
+    );
+    // The status bar shows this count; a ref alone doesn't re-render it.
+    setVisibleCount(starsOnScreenRef.current.length);
+  }, [data, contours, params, displayFlags, vars, ecliptic, editLines, viewCenter, liveOn, liveView]);
+
+  // Solar eclipse circumstances for this observer (shown in the status bar)
+  const eclipseKind = useMemo(() => {
+    if (!vars || vars.T === undefined) return null;
+    const obs = observerVector(vars);
+    return solarEclipseKind(topoBody('Sun', vars, obs), topoBody('Moon', vars, obs));
+  }, [vars]);
+
+  // Redraw when dependencies change
+  useEffect(() => {
+    redraw();
+  }, [redraw]);
+
+  // Print the current chart: render to a square, high-resolution,
+  // light-themed (white/transparent) canvas, then open a print window.
+  const printChart = useCallback(() => {
+    if (!data) return;
+    const SIZE = 1400;
+    const printCanvas = document.createElement('canvas');
+    printCanvas.width = SIZE;
+    printCanvas.height = SIZE;
+    const renderCanvas = {
+      width: SIZE,
+      height: SIZE,
+      getContext: () => printCanvas.getContext('2d'),
+    };
+    const dataWithContours = { ...data, contours };
+    // editLines stay on screen only — omit transient edits from the printout.
+    // The print page has its own caption with date, place and field of view,
+    // so leave the on-chart date/location label off to avoid saying it twice.
+    renderChart(renderCanvas, dataWithContours, params, { ...displayFlags, text: false }, vars, ecliptic, [], PRINT_THEME, viewCenter);
+    const url = printCanvas.toDataURL('image/png');
+
+    const fullYear = params.jar < 50 ? 2000 + params.jar : 1900 + params.jar;
+    const pad = (n) => (n < 10 ? '0' + n : '' + n);
+    const caption =
+      `${params.tag}.${params.mon}.${fullYear}  ${params.std}:${pad(params.min)}` +
+      `  —  Lat ${params.geob.toFixed(0)}°, Lon ${params.geol.toFixed(0)}°` +
+      `  —  FOV ${params.himaus}°`;
+
+    const win = window.open('', '_blank');
+    if (!win) {
+      alert('Unable to open the print window. Please allow pop-ups for this page.');
+      return;
+    }
+    win.document.write(
+      '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Star Chart</title>' +
+      '<style>' +
+      '@page { margin: 12mm; }' +
+      'html,body { margin:0; background:#fff; color:#000;' +
+      " font-family:'Segoe UI',Tahoma,sans-serif; text-align:center; }" +
+      'h1 { font-size:18px; font-weight:600; margin:18px 0 4px; }' +
+      '.cap { font-size:12px; color:#333; margin-bottom:14px; }' +
+      'img { display:block; margin:0 auto; width:90vmin; height:90vmin; max-width:760px; max-height:760px; }' +
+      '.hint { margin-top:12px; font-size:11px; color:#999; }' +
+      // On paper, size the chart in mm (fits A4 and Letter inside the 12 mm
+      // margins with room to spare) instead of viewport units, which some
+      // browsers resolve against the window rather than the page.
+      '@media print { html,body { height:auto; } h1 { margin-top:0; }' +
+      ' img { width:165mm; height:165mm; max-width:none; max-height:none; break-inside:avoid; page-break-inside:avoid; }' +
+      ' .hint { display:none; } }' +
+      '</style></head><body>' +
+      '<h1>Star Chart</h1>' +
+      '<div class="cap">' + caption + '</div>' +
+      '<img src="' + url + '" onload="setTimeout(function(){window.focus();window.print();},120)">' +
+      '<div class="hint">Stars v2.0 &middot; close this tab after printing</div>' +
+      '</body></html>'
+    );
+    win.document.close();
+  }, [data, contours, params, displayFlags, vars, ecliptic, viewCenter]);
+
+  // Animation loop — drives params forward each frame
+  // Waits for the catalog (`data`) so a shared clip doesn't play behind the
+  // loading screen. With a link's aspan, the last step is clamped to land
+  // exactly on the end point and the animation stops there.
+  useEffect(() => {
+    if (!animPlaying || !data) return;
+    let raf;
+    let last = performance.now();
+    const tick = (now) => {
+      // rAF's timestamp is the frame's start, which can precede the
+      // performance.now() taken when the effect started, so the first dt can
+      // be negative (it made every animation open with a small backward jerk).
+      // Cap it too, so returning to a background tab doesn't jump.
+      const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
+      last = now;
+      let step = dt * animSpeed;
+      let done = false;
+      if (animSpanRef.current !== null) {
+        if (Math.abs(step) >= animSpanRef.current) {
+          step = Math.sign(step) * animSpanRef.current;
+          animSpanRef.current = null;
+          done = true;
+        } else {
+          animSpanRef.current -= Math.abs(step);
+        }
+      }
+      setParams(prev => animMode === 'lon'
+        ? advanceLongitude(prev, step)
+        : advanceTime(prev, step));
+      if (done) { setAnimPlaying(false); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [animPlaying, animMode, animSpeed, data]);
+
+  // ============================================================
+  // Live Sky (phones and tablets): GPS sets the location, the clock runs in
+  // real time, and the compass/tilt sensors decide what the chart shows.
+  //   phone held flat  → Compass: whole-sky chart turned to the way you face
+  //   phone raised     → Sky: the patch of sky behind the phone ("window")
+  // ============================================================
+
+  const decimalYear = (d) => d.getFullYear() + (d - new Date(d.getFullYear(), 0, 1)) / 3.15576e10;
+  const nowParams = () => {
+    const d = new Date();
+    return {
+      tag: d.getDate(), mon: d.getMonth() + 1, jar: d.getFullYear() % 100,
+      std: d.getHours(), min: d.getMinutes(), sec: d.getSeconds() + d.getMilliseconds() / 1000,
+      geolzone: Math.round(d.getTimezoneOffset() / 60 * 15),
+    };
+  };
+
+  const stopLive = () => {
+    const L = liveRef.current;
+    (L.cleanup || []).forEach(f => f());
+    L.cleanup = [];
+    L.active = false;
+    if (L.chartFov) { const f = L.chartFov; setParams(prev => ({ ...prev, himaus: f })); }
+    setLiveOn(false);
+    setLiveView(null);
+    setLiveInfo('');
+  };
+
+  const startLive = async () => {
+    setLiveMsg('');
+    // iOS asks for motion permission, and only from a tap like this one
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res !== 'granted') { setLiveMsg('Motion & orientation access was not allowed.'); return; }
+      }
+    } catch (err) {
+      setLiveMsg('Motion & orientation access was not allowed.');
+      return;
+    }
+    const p0 = paramsRef.current;
+    const L = liveRef.current = {
+      active: true, cleanup: [], raw: null, back: null, up: null, sub: null,
+      offsetVec: null, acc: null, gotEvent: false, lastView: null, lastInfo: null,
+      chartFov: p0.himaus, fov: { compass: 90, sky: 30 },
+      decl: magneticDeclination(p0.geob, -p0.geol, 0, decimalYear(new Date())),
+    };
+
+    const onOrient = (e) => {
+      if (e.beta == null || e.gamma == null || e.alpha == null) return;
+      let alpha;
+      if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) {
+        // iOS: alpha has an arbitrary zero; the compass heading (of the top
+        // edge, reliable when the phone is roughly flat) gives the offset.
+        const flat = Math.abs(e.beta) < 45 && Math.abs(e.gamma) < 45;
+        if (flat || !L.offsetVec) {
+          const o = dtor(360 - e.webkitCompassHeading - e.alpha);
+          const v = [Math.cos(o), Math.sin(o)];
+          L.offsetVec = L.offsetVec ? [L.offsetVec[0] * 0.8 + v[0] * 0.2, L.offsetVec[1] * 0.8 + v[1] * 0.2] : v;
+        }
+        alpha = e.alpha + rtod(Math.atan2(L.offsetVec[1], L.offsetVec[0]));
+        L.acc = e.webkitCompassAccuracy;
+      } else if (e.absolute || e.type === 'deviceorientationabsolute') {
+        alpha = e.alpha;            // Android: already referenced to magnetic north
+      } else {
+        return;                     // relative-only orientation is no use here
+      }
+      L.gotEvent = true;
+      L.raw = { alpha: alpha - L.decl, beta: e.beta, gamma: e.gamma }; // → true north
+    };
+    const evName = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+    window.addEventListener(evName, onOrient);
+    L.cleanup.push(() => window.removeEventListener(evName, onOrient));
+
+    if (navigator.geolocation) {
+      const id = navigator.geolocation.watchPosition(pos => {
+        const { latitude: lat, longitude: lon, altitude } = pos.coords;
+        L.decl = magneticDeclination(lat, lon, (altitude || 0) / 1000, decimalYear(new Date()));
+        setParams(prev => ({ ...prev, geob: Math.round(lat * 1e4) / 1e4, geol: Math.round(-lon * 1e4) / 1e4 }));
+      }, () => setLiveMsg('Location unavailable: using the chart’s current location.'),
+      { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 });
+      L.cleanup.push(() => navigator.geolocation.clearWatch(id));
+    }
+
+    const tick = () => setParams(prev => ({ ...prev, ...nowParams() }));
+    tick();
+    const t = setInterval(tick, 1000);
+    L.cleanup.push(() => clearInterval(t));
+
+    const check = setTimeout(() => {
+      if (L.active && !L.gotEvent) {
+        stopLive();
+        setLiveMsg('No compass reading from this device, so Live is not available here.');
+      }
+    }, 3000);
+    L.cleanup.push(() => clearTimeout(check));
+
+    setAnimPlaying(false);
+    discardUrlKeys([...PARAM_KEYS, 'center', 'amode', 'aspeed', 'aplay', 'aspan']);
+    setLiveOn(true);
+  };
+
+  useEffect(() => () => { (liveRef.current.cleanup || []).forEach(f => f()); }, []);
+
+  // Sensor → view, once per frame (smoothed; with hysteresis between modes)
+  useEffect(() => {
+    if (!liveOn) return;
+    let raf;
+    const L = liveRef.current;
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const vv = varsRef.current;
+      if (!L.raw || !vv) return;
+      const so = window.screen && window.screen.orientation;
+      const angle = so && typeof so.angle === 'number' ? so.angle : (window.orientation || 0);
+      const v = deviceVectorsEnu(L.raw.alpha, L.raw.beta, L.raw.gamma, angle);
+      const k = 0.25;
+      L.back = L.back ? norm3(L.back.map((c, i) => c * (1 - k) + v.back[i] * k)) : norm3(v.back);
+      L.up = L.up ? norm3(L.up.map((c, i) => c * (1 - k) + v.up[i] * k)) : norm3(v.up);
+
+      const backAlt = Math.asin(Math.max(-1, Math.min(1, L.back[2])));
+      let sub = L.sub || (backAlt > dtor(-45) ? 'sky' : 'compass');
+      if (sub === 'compass' && backAlt > dtor(-35)) sub = 'sky';
+      else if (sub === 'sky' && backAlt < dtor(-55)) sub = 'compass';
+      if (sub !== L.sub) {
+        if (L.sub) L.fov[L.sub] = paramsRef.current.himaus; // remember pinch zoom per mode
+        L.sub = sub;
+        setLiveSub(sub);
+        const f = L.fov[sub];
+        setParams(prev => (prev.himaus === f ? prev : { ...prev, himaus: f }));
+      }
+
+      let next, info;
+      if (sub === 'sky') {
+        const w = skyWindowView(L.back, L.up, vv.rgeob, vv.rsidtime);
+        const aa = azAltOf(L.back);
+        next = { center: { ra: w.ra, dec: w.dec }, rot: w.rot, facingAz: null, centerAlt: aa.alt };
+        info = `Sky · ${Math.round(rtod(aa.alt))}° up, toward ${compassPoint(aa.az)}`;
+      } else {
+        const f = Math.atan2(L.up[0], L.up[1]); // azimuth the top edge points to
+        next = { center: null, rot: f + Math.PI, facingAz: f };
+        info = `Compass · facing ${compassPoint(f)} (bottom of chart)`;
+      }
+      const p = L.lastView;
+      const moved = !p || !next.center !== !p.center || Math.abs(next.rot - p.rot) > 0.002
+        || (next.center && (Math.abs(next.center.ra - p.center.ra) > 0.0005 || Math.abs(next.center.dec - p.center.dec) > 0.0005));
+      if (moved) { L.lastView = next; setLiveView(next); }
+      if (L.acc != null && (L.acc < 0 || L.acc > 25)) info += ' · low compass accuracy: move the phone in a figure-8';
+      if (info !== L.lastInfo) { L.lastInfo = info; setLiveInfo(info); }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [liveOn]);
+
+  const toggleFlag = (flag) => {
+    setDisplayFlags(prev => ({ ...prev, [flag]: !prev[flag] }));
+    discardUrlKeys(['flags']);
+  };
+
+  // Find closest star to click position
+  const findStar = (clientX, clientY) => {
+    if (!canvasRef.current || !starsOnScreenRef.current.length) return null;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+
+    let bestDist = Infinity;
+    let bestStar = null;
+    for (const s of starsOnScreenRef.current) {
+      const dx = mx - s.sx;
+      const dy = my - s.sy;
+      const dist = dx * dx + dy * dy;
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestStar = s;
+      }
+    }
+    return bestStar;
+  };
+
+  const handleCanvasClick = (e) => {
+    if (!data || dragMoved.current) return;
+    const star = findStar(e.clientX, e.clientY);
+    if (star) {
+      setSelectedStar(data.stars[star.index]);
+      setSelectedStarIndex(star.index);
+      if (!showQuery) setShowQuery(true);
+    }
+  };
+
+  const handleCanvasRightClick = (e) => {
+    e.preventDefault();
+    if (!data || !showEditor) return;
+    const star = findStar(e.clientX, e.clientY);
+    if (star) {
+      setKontStars(prev => {
+        if (prev.length >= 2) return [star.index];
+        return [...prev, star.index];
+      });
+    }
+  };
+
+  // Fine steps at the low end so a ~0.5° eclipse can actually be resolved
+  const FOV_STEPS = [0.5, 1, 2, 5, 10, 15, 30, 60, 90, 130];
+
+  const setFOV = (deg) => {
+    setParams(prev => ({ ...prev, himaus: deg }));
+    discardUrlKeys(['himaus']);
+  };
+
+  // Mouse wheel: cycle FOV through discrete steps
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const handleWheel = (e) => {
+      e.preventDefault();
+      discardUrlKeys(['himaus']);
+      setParams(prev => {
+        let idx = FOV_STEPS.indexOf(prev.himaus);
+        if (idx === -1) {
+          // find nearest step
+          idx = FOV_STEPS.reduce((best, v, i) =>
+            Math.abs(v - prev.himaus) < Math.abs(FOV_STEPS[best] - prev.himaus) ? i : best, 0);
+        }
+        if (e.deltaY > 0) {
+          // scroll down = zoom out = larger FOV
+          idx = Math.min(FOV_STEPS.length - 1, idx + 1);
+        } else {
+          // scroll up = zoom in = smaller FOV
+          idx = Math.max(0, idx - 1);
+        }
+        return { ...prev, himaus: FOV_STEPS[idx] };
+      });
+    };
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', handleWheel);
+  }, [data]);
+
+  // Click-and-drag: pan by changing lat/long
+  const fingerDistance = () => {
+    const [a, b] = [...pointersRef.current.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+
+  // Pointer events, so the same code pans with a mouse or a finger.
+  // A second finger turns the gesture into a pinch that scales the field of view.
+  const handleMouseDown = (e) => {
+    if (e.pointerType === 'touch') {
+      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointersRef.current.size === 2) {
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+        pinchRef.current = { dist: Math.max(1, fingerDistance()), fov: params.himaus };
+        lockedDragRef.current = null;
+        isDragging.current = false; // stop panning while pinching
+        dragMoved.current = true;   // and don't treat the gesture as a tap
+        return;
+      }
+    }
+    if (liveOn || viewCenter !== 'zenith') {
+      dragMoved.current = false;
+      if (e.button === 0 && e.isPrimary !== false) lockedDragRef.current = { x: e.clientX, y: e.clientY, shown: false };
+      return;
+    }
+    if (e.button === 0 && e.isPrimary !== false) {
+      if (e.pointerId !== undefined && e.currentTarget.setPointerCapture) {
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      isDragging.current = true;
+      dragMoved.current = false;
+      dragStart.current = { x: e.clientX, y: e.clientY };
+    }
+  };
+
+  const handleMouseMove = (e) => {
+    if (e.pointerType === 'touch' && pointersRef.current.has(e.pointerId)) {
+      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinchRef.current && pointersRef.current.size >= 2) {
+        const ratio = pinchRef.current.dist / Math.max(1, fingerDistance());
+        let fov = Math.max(0.5, Math.min(130, pinchRef.current.fov * ratio));
+        fov = fov >= 10 ? Math.round(fov) : Math.round(fov * 10) / 10;
+        discardUrlKeys(['himaus']);
+        setParams(prev => (prev.himaus === fov ? prev : { ...prev, himaus: fov }));
+        return;
+      }
+    }
+    const ld = lockedDragRef.current;
+    if (ld && e.isPrimary !== false) {
+      if (!ld.shown && Math.hypot(e.clientX - ld.x, e.clientY - ld.y) > 8) {
+        ld.shown = true;
+        dragMoved.current = true; // a drag, not a click: don't pick a star on release
+        showToast(liveOn
+          ? 'Live mode: your phone\u2019s GPS and compass set the view. Tap Chart to move around freely.'
+          : `The view is locked on the ${viewCenter === 'sun' ? 'Sun' : 'Moon'}. ${
+            window.matchMedia && window.matchMedia('(max-width: 760px)').matches
+              ? 'Open Menu \u2192 Center \u2192 Zenith' : 'Set Center to Zenith'} to drag to another location.`);
+      }
+      return;
+    }
+    if (!isDragging.current || e.isPrimary === false) return;
+    const dx = e.clientX - dragStart.current.x;
+    const dy = e.clientY - dragStart.current.y;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+      dragMoved.current = true;
+      discardUrlKeys(['geob', 'geol']); // panning changes the location
+    }
+    dragStart.current = { x: e.clientX, y: e.clientY };
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const size = Math.min(canvas._logicalW || canvas.width, canvas._logicalH || canvas.height);
+    const degPerPixel = (params.himaus * 1.2 * 2) / size;
+
+    setParams(prev => {
+      let newLat = prev.geob + dy * degPerPixel;
+      let newLon = prev.geol - dx * degPerPixel / Math.max(0.01, Math.cos(dtor(prev.geob)));
+      newLat = Math.max(-90, Math.min(90, newLat));
+      if (newLon > 180) newLon -= 360;
+      if (newLon < -180) newLon += 360;
+      const updated = { ...prev, geob: Math.round(newLat * 100) / 100, geol: Math.round(newLon * 100) / 100 };
+      // Update mini-map during drag
+      if (miniMapRef.current) {
+        miniMapRef.current.style.display = 'block';
+        drawMiniMap(miniMapRef.current, updated.geob, updated.geol);
+      }
+      return updated;
+    });
+  };
+
+  const handleMouseUp = (e) => {
+    lockedDragRef.current = null;
+    if (e && e.pointerType === 'touch') {
+      pointersRef.current.delete(e.pointerId);
+      // After a pinch, wait for every finger to lift before panning again,
+      // so the sky doesn't jump to wherever the remaining finger is.
+      if (pointersRef.current.size < 2) pinchRef.current = null;
+    }
+    isDragging.current = false;
+    if (miniMapRef.current && !displayFlags.worldmap) miniMapRef.current.style.display = 'none';
+  };
+
+  const openShare = () => {
+    setShareUrl(buildShareURL(
+      params,
+      displayFlags,
+      { mode: animMode, speed: animSpeed, playing: animPlaying },
+      linesetName,
+      viewCenter
+    ));
+    setCopied(false);
+    setShowShare(true);
+  };
+
+  const copyShareUrl = () => {
+    const done = () => { setCopied(true); setTimeout(() => setCopied(false), 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(done).catch(() => fallbackCopy());
+    } else {
+      fallbackCopy();
+    }
+    function fallbackCopy() {
+      const el = document.getElementById('share-url-input');
+      if (el) { el.focus(); el.select(); try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ } }
+    }
+  };
+
+  const showAnyPanel = showSettings || showFormat || showQuery || showEditor || showVars || showAnim;
+
+  if (loading) {
+    return (
+      <div className="loading">
+        <div>
+          <div className="loading-text">Loading Star Catalog...</div>
+          <div className="subtitle">Yale Catalogue of Bright Stars</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="loading">
+        <div>
+          <div className="loading-text" style={{color:'#c66'}}>Error loading data</div>
+          <div className="subtitle">{error}</div>
+          <div className="subtitle" style={{marginTop:'12px'}}>
+            Make sure STARS.BIN and CONTOUR.BIN are in the same folder as index.html,
+            and that you're serving the page via a local HTTP server (not file://).
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {/* Toolbar */}
+      <div className="toolbar">
+        <button className={'menu-btn ' + (menuOpen ? 'active' : '')} onClick={() => setMenuOpen(o => !o)} aria-expanded={menuOpen}>
+          {menuOpen ? '✕' : '☰'} Menu
+        </button>
+        {animPlaying && <button className="mobile-stop active" onClick={() => { setAnimPlaying(false); discardUrlKeys(['aplay']); }}>&#9632; Stop</button>}
+        <div
+          className={'toolbar-groups ' + (menuOpen ? 'open' : '')}
+          onClick={e => {
+            // On phones, picking an action closes the stacked menu so the chart
+            // (and any panel that opened) is visible. Toggling Objects keeps it open.
+            if (e.target.closest('.group > button, .dropdown-menu button:not(.menu-toggle)')) setMenuOpen(false);
+          }}
+        >
+        <div className="group">
+          <Dropdown label="Objects" title="Choose what to show on the chart">
+            {OBJECT_TOGGLES.map(([flag, lbl]) => (
+              <button
+                key={flag}
+                className={'menu-toggle ' + (displayFlags[flag] ? 'active' : '')}
+                onClick={() => toggleFlag(flag)}
+              >
+                <span className="check">{displayFlags[flag] ? '✓' : ''}</span>{lbl}
+              </button>
+            ))}
+            <div className="menu-sep" />
+            <div className="menu-row">
+              <label>Lines:</label>
+              <select
+                value=""
+                onChange={e => {
+                  const name = e.target.value;
+                  if (name === '__default__') {
+                    loadBinaryFile('CONTOUR.BIN').then(buf => {
+                      setContours(parseContours(buf));
+                      setEditLines([]);
+                    });
+                    setLinesetName('default');
+                  } else if (data.constellations[name]) {
+                    setContours(data.constellations[name]);
+                    setEditLines([]);
+                    setLinesetName(name);
+                  }
+                  discardUrlKeys(['lineset']);
+                }}
+                title="Load constellation line set"
+              >
+                <option value="" disabled>Set...</option>
+                <option value="__default__">Default</option>
+                {(data.constellationFiles || []).map(name => (
+                  <option key={name} value={name}>{name}</option>
+                ))}
+              </select>
+            </div>
+          </Dropdown>
+          <Dropdown label={`FOV: ${params.himaus}°`} title="Field of view">
+            {close => [130, 90, 60, 30, 15, 10, 5, 2, 1, 0.5].map(deg => (
+              <button
+                key={deg}
+                className={params.himaus === deg ? 'active' : ''}
+                onClick={() => { setFOV(deg); close(); }}
+              >{deg}&deg;</button>
+            ))}
+          </Dropdown>
+          <Dropdown
+            label={viewCenter === 'zenith' ? 'Center: Zenith' : `Center: ${viewCenter === 'sun' ? 'Sun' : 'Moon'}`}
+            title="Re-center the chart on a body (for close-up eclipse views)"
+          >
+            {close => [['zenith', 'Zenith (sky view)'], ['sun', 'Sun'], ['moon', 'Moon']].map(([v, lbl]) => (
+              <button
+                key={v}
+                className={viewCenter === v ? 'active' : ''}
+                onClick={() => { setViewCenter(v); discardUrlKeys(['center']); close(); }}
+              >{lbl}</button>
+            ))}
+          </Dropdown>
+          <span className="sep" />
+        </div>
+
+        <div className="group">
+          <button className={showSettings ? 'active' : ''} onClick={() => setShowSettings(!showSettings)}>Settings</button>
+          <button className={showFormat ? 'active' : ''} onClick={() => setShowFormat(!showFormat)} title="Font size, line width and constellation brightness">Format</button>
+          <button className={showQuery ? 'active' : ''} onClick={() => setShowQuery(!showQuery)}>Query</button>
+          <button className={showEditor ? 'active' : ''} onClick={() => { setShowEditor(!showEditor); if (showEditor) setKontStars([]); }}>Contours</button>
+          <button className={showVars ? 'active' : ''} onClick={() => setShowVars(!showVars)}>Vars</button>
+          <button className={showAnim ? 'active' : ''} onClick={() => setShowAnim(!showAnim)}>Animate</button>
+          {animPlaying && <button className="active mobile-hide" onClick={() => { setAnimPlaying(false); discardUrlKeys(['aplay']); }} title="Stop animation">&#9632; Stop</button>}
+          <span className="sep" />
+        </div>
+
+        <div className="group">
+          <button onClick={openShare} title="Copy a link that reproduces this exact view">&#128279; Share</button>
+          <button onClick={printChart} title="Print the current map (white background, print-friendly colors)">&#128424; Print</button>
+          <button onClick={() => setShowAbout(true)}>About</button>
+        </div>
+        </div>
+      </div>
+
+      {/* Main area */}
+      <div className="main-area">
+        <div className="canvas-container" ref={containerRef}>
+          <canvas
+            ref={canvasRef}
+            onClick={handleCanvasClick}
+            onContextMenu={handleCanvasRightClick}
+            onPointerDown={handleMouseDown}
+            onPointerMove={handleMouseMove}
+            onPointerUp={handleMouseUp}
+            onPointerCancel={handleMouseUp}
+            onPointerLeave={handleMouseUp}
+            style={{cursor: 'grab'}}
+          />
+          <canvas
+            ref={miniMapRef}
+            width={520}
+            height={260}
+            style={{
+              display: 'none',
+              position: 'absolute',
+              top: '32px',
+              left: '10px',
+              width: '260px',
+              height: '130px',
+              pointerEvents: 'none',
+              borderRadius: '4px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.6)',
+            }}
+          />
+          {viewToast && <div className="view-toast" role="status">{viewToast}</div>}
+          {sensorCapable && (
+            <div className="live-bar">
+              {liveOn && liveInfo && <div className="live-info">{liveInfo}</div>}
+              {liveMsg && <div className="live-msg">{liveMsg}</div>}
+              <div className="seg" role="group" aria-label="Chart or live sky">
+                <button className={!liveOn ? 'on' : ''} onClick={() => { if (liveOn) stopLive(); }}>Chart</button>
+                <button className={liveOn ? 'on' : ''} onClick={() => { if (!liveOn) startLive(); }}>Live</button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className={`side-panel ${showAnyPanel ? '' : 'hidden'}`}>
+          <div className="sheet-header">
+            <span className="grip" />
+            <button onClick={() => {
+              setShowSettings(false); setShowFormat(false); setShowQuery(false); setShowVars(false); setShowAnim(false);
+              if (showEditor) { setShowEditor(false); setKontStars([]); }
+            }}>✕ Close</button>
+          </div>
+          {showSettings && (
+            <SettingsPanel
+              params={params}
+              setParams={setParams}
+              chartPx={canvasRef.current ? Math.min(canvasRef.current._logicalW || 600, canvasRef.current._logicalH || 600) : 600}
+              onApply={(keys) => { setEditLines([]); discardUrlKeys([...keys, 'magmas', 'minmas']); }}
+            />
+          )}
+          {showFormat && (
+            <FormatPanel params={params} setParams={setParams} onApply={(keys) => discardUrlKeys(keys)} />
+          )}
+          {showQuery && (
+            <StarInfoPanel star={selectedStar} starIndex={selectedStarIndex} nameInfo={data.starNames && data.starNames[selectedStarIndex]} />
+          )}
+          {showEditor && (
+            <>
+              <ConstellationEditor
+                data={data}
+                contours={contours}
+                setContours={setContours}
+                editLines={editLines}
+                setEditLines={setEditLines}
+                selectedStars={kontStars}
+                setSelectedStars={setKontStars}
+              />
+              <ConstellationFiles
+                data={data}
+                setContours={setContours}
+                onRedraw={() => setEditLines([])}
+              />
+            </>
+          )}
+          {showVars && (
+            <ViewVarsPanel vars={vars} params={params} />
+          )}
+          {showAnim && (
+            <AnimationPanel
+              mode={animMode}
+              setMode={(m) => { setAnimMode(m); discardUrlKeys(['amode']); }}
+              speed={animSpeed}
+              setSpeed={(s) => { setAnimSpeed(s); discardUrlKeys(['aspeed']); }}
+              playing={animPlaying}
+              setPlaying={(p) => { setAnimPlaying(p); discardUrlKeys(['aplay']); }}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Status bar */}
+      <div className="status-bar">
+        <span>Stars: {data.stars.length}</span>
+        {displayFlags.objects && <span>Messier: {MESSIER.length}</span>}
+        {displayFlags.constellations && <span>Contour Lines: {contours.length}</span>}
+        <span>Visible: {visibleCount}</span>
+        <span>FOV: {params.himaus}&deg;</span>
+        {eclipseKind && (
+          <span style={{color:'#ffcc55', fontWeight:'bold'}}>
+            &#9679; {eclipseKind} solar eclipse
+          </span>
+        )}
+      </div>
+
+      {/* About dialog */}
+      {showAbout && (
+        <div className="about-overlay" onClick={() => setShowAbout(false)}>
+          <div className="about-box" onClick={e => e.stopPropagation()}>
+            <h2>Stars v2.0</h2>
+            <p>Astronomical Chart Viewer</p>
+            <p style={{marginTop:'12px',fontSize:'12px',color:'#888'}}>
+              Idea: o.Prof. Dipl.-Ing. Dr. techn. Gerhard Fasching<br/>
+              Windows Programming: Christian Donner<br/>
+              Data: Yale Catalogue of Bright Stars<br/>
+              Technical University Vienna, 1979/1990/1992
+            </p>
+            <p style={{marginTop:'12px',fontSize:'12px',color:'#666'}}>
+              React conversion 2026
+            </p>
+            <p style={{marginTop:'12px',fontSize:'12px'}}>
+              Try:<br/>
+              <a style={{color:'#aaccff'}} href="https://heeroz.com/stars/?geob=29.76&geol=95.37&geolzone=75&tag=20&mon=7&jar=69&std=21&min=56">Moon landing night, Houston 1969</a>
+              <br/><a style={{color:'#aaccff'}} href="https://heeroz.com/stars/?geob=40.76&geol=73.99&geolzone=75&tag=1&mon=1&jar=0&std=0&min=0">New Year 2000, Times Square</a>
+              <br/><a style={{color:'#aaccff'}} href="https://heeroz.com/stars/?geob=32.78&geol=96.80&geolzone=75&tag=8&mon=4&jar=24&std=12&min=10&sec=0&himaus=2&center=sun&amode=time&aspeed=1400&aplay=1&aspan=11100">Total eclipse, Dallas 2024 (animated)</a><br/><br/>
+              <a style={{color:'#aaccff'}} href="https://cdonner.com/stars-from-a-64k-data-segment-to-the-browser.htm">The story behind Stars</a>
+            </p>
+            <button onClick={() => setShowAbout(false)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {/* Share dialog */}
+      {showShare && (
+        <div className="about-overlay" onClick={() => setShowShare(false)}>
+          <div className="about-box" onClick={e => e.stopPropagation()} style={{maxWidth:'520px'}}>
+            <h2>Share this view</h2>
+            <p style={{fontSize:'12px',color:'#aaa',marginBottom:'10px'}}>
+              This link reproduces the current sky, display settings{animPlaying ? ', and running animation' : ''}.
+            </p>
+            <input
+              id="share-url-input"
+              type="text"
+              readOnly
+              value={shareUrl}
+              onFocus={e => e.target.select()}
+              style={{
+                width:'100%', background:'#0e0e22', color:'#cdd', border:'1px solid #444',
+                borderRadius:'4px', padding:'8px', fontSize:'12px', fontFamily:'monospace',
+              }}
+            />
+            <div style={{display:'flex', gap:'8px', marginTop:'14px', justifyContent:'center'}}>
+              <button onClick={copyShareUrl} style={{width:'auto', padding:'6px 18px', background: copied ? '#3a6a3a' : '#3a3a6a'}}>
+                {copied ? 'Copied!' : 'Copy Link'}
+              </button>
+              <button onClick={() => setShowShare(false)} style={{width:'auto', padding:'6px 18px'}}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+// Mount
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+</script>
+</body>
+</html>

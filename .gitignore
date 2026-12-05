@@ -1,0 +1,5 @@
+# local backups and drafts
+*.pre-*
+index.pre-*.html
+blog-post.html
+changelog-*.html

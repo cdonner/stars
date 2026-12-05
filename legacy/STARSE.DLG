@@ -1,0 +1,81 @@
+PARAM DIALOG LOADONCALL MOVEABLE DISCARDABLE 68, 20, 175, 174
+STYLE WS_DLGFRAME | WS_POPUP
+BEGIN
+         CONTROL "Max. magnitude:", -1, "static",           SS_LEFT | WS_CHILD, 8, 9,  106, 8
+         CONTROL "Max. size (in pixels):", -1, "static",    SS_LEFT | WS_CHILD, 8, 24, 106, 8
+         CONTROL "Min. size (1 Pixel) at:", -1, "static",   SS_LEFT | WS_CHILD, 8, 39, 105, 8
+         CONTROL "Viewing sector size (deg):", -1, "static",SS_LEFT | WS_CHILD, 8, 54, 105, 8
+         CONTROL "Latitude:", -1, "static",                 SS_LEFT | WS_CHILD, 8, 69, 105, 8
+         CONTROL "Longitude:", -1, "static",                SS_LEFT | WS_CHILD, 8, 84, 105, 8
+         CONTROL "Date (dd.mm.yy):  ", -1, "static",        SS_LEFT | WS_CHILD, 8, 99, 105, 8
+         CONTROL "Time (hh:mm:ss):: ", -1, "static",        SS_LEFT | WS_CHILD, 8, 114,105, 8
+         CONTROL "Longitude of time zone: (MEZ: -15)", -1, "static", SS_LEFT | WS_CHILD, 8, 129, 102, 18
+         CONTROL "", ID_GRENZ,    "edit", ES_LEFT | WS_BORDER | WS_TABSTOP | WS_CHILD, 117,  7, 38, 12
+         CONTROL "", ID_MAGNI,    "edit", ES_LEFT | WS_BORDER | WS_TABSTOP | WS_CHILD, 117, 22, 38, 12
+         CONTROL "", ID_MAGNIMIN, "edit", ES_LEFT | WS_BORDER | WS_TABSTOP | WS_CHILD, 117, 37, 38, 12
+         CONTROL "", ID_HIMAUS,   "edit", ES_LEFT | WS_BORDER | WS_TABSTOP | WS_CHILD, 117, 52, 38, 12
+         CONTROL "", ID_BREITE,   "edit", ES_LEFT | WS_BORDER | WS_TABSTOP | WS_CHILD, 117, 67, 38, 12
+         CONTROL "", ID_LAENGE,   "edit", ES_LEFT | WS_BORDER | WS_TABSTOP | WS_CHILD, 117, 82, 38, 12
+         CONTROL "", -1, "static", SS_BLACKFRAME | WS_GROUP | WS_CHILD, 117, 97, 38, 12
+         CONTROL "", ID_DAY,      "edit", ES_LEFT | WS_TABSTOP | WS_CHILD, 118, 99, 9, 8
+         CONTROL "", ID_MONTH,    "edit", ES_LEFT | WS_TABSTOP | WS_CHILD, 131, 99, 9, 8
+         CONTROL "", ID_YEAR,     "edit", ES_LEFT | WS_TABSTOP | WS_CHILD, 144, 99, 9, 8
+         CONTROL ".", -1, "static", SS_LEFT | WS_CHILD, 126, 99, 3, 8
+         CONTROL ".", -1, "static", SS_LEFT | WS_CHILD, 139, 99, 3, 8
+         CONTROL "", -1, "static", SS_BLACKFRAME | WS_GROUP | WS_CHILD, 117, 111, 38, 12
+         CONTROL "", ID_HOUR, "edit", ES_LEFT | WS_TABSTOP | WS_CHILD, 118, 114, 8, 8
+         CONTROL "", ID_MIN, "edit", ES_LEFT | WS_TABSTOP | WS_CHILD, 131, 114, 8, 8
+         CONTROL "", ID_SEC, "edit", ES_LEFT | WS_TABSTOP | WS_CHILD, 144, 114, 8, 8
+         CONTROL ":", -1, "static", SS_LEFT | WS_CHILD, 126, 113, 3, 8
+         CONTROL ":", -1, "static", SS_LEFT | WS_CHILD, 139, 113, 3, 8
+         CONTROL "", ID_LAENGEZONE, "edit", ES_LEFT | WS_BORDER | WS_TABSTOP | WS_CHILD, 117, 126, 38, 12
+         CONTROL "Cancel", 2, "button", BS_PUSHBUTTON | WS_TABSTOP | WS_CHILD, 30, 156, 40, 14
+         CONTROL "OK", 1, "button", BS_PUSHBUTTON | WS_TABSTOP | WS_CHILD, 93, 156, 40, 14
+END
+
+ABOUTBOX DIALOG LOADONCALL MOVEABLE DISCARDABLE 33, 20, 200, 156
+STYLE WS_DLGFRAME | WS_POPUP
+BEGIN
+           CONTROL "Stars", -1, "static", SS_CENTER | WS_GROUP | WS_CHILD, 46, 22, 126, 9
+           CONTROL "Version 2.0", -1, "static", SS_CENTER | WS_GROUP | WS_CHILD, 45, 30, 127, 9
+           CONTROL "o.Prof.Dipl.-Ing.Dr.techn. Gerhard Fasching", -1, "static", SS_CENTER | WS_GROUP | WS_CHILD, 5, 92, 184, 21
+           CONTROL "Idea: Gerhard Fasching", -1, "static", SS_CENTER | WS_GROUP | WS_CHILD, 9, 46, 179, 8
+           CONTROL "Windows programming:    Christian Donner", -1, "static", SS_CENTER | WS_GROUP | WS_CHILD, 9, 54, 180, 11
+           CONTROL "stars", -1, "static", SS_ICON | WS_CHILD, 32, 21, 16, 17
+           CONTROL "OK", 1, "button", BS_DEFPUSHBUTTON | WS_GROUP | WS_TABSTOP | WS_CHILD, 85, 126, 32, 14
+           CONTROL "© 1979,90,92 by", -1, "static", SS_CENTER | WS_CHILD, 0, 84, 195, 8
+           CONTROL "Data from Yale Catalogue of Bright Stars", -1, "static", SS_CENTER | WS_CHILD, 1, 62, 195, 9
+           CONTROL "University of Technology Vienna", -1, "static", SS_CENTER | WS_CHILD, 1, 108, 196, 10
+           CONTROL "(Equidistant azimuthal projection used)", -1, "static", SS_CENTER | WS_CHILD, 0, 70, 198, 8
+END
+
+ABORTDLG DIALOG LOADONCALL MOVEABLE DISCARDABLE 47, 41, 142, 69
+CAPTION "Stars Print"
+STYLE WS_BORDER | WS_CAPTION | WS_DLGFRAME | WS_VISIBLE | WS_POPUP
+BEGIN
+           CONTROL "Chart is sent to spooler.", -1, "static", SS_CENTER | WS_CHILD, 19, 13, 104, 23
+           CONTROL "Cancel", 2, "button", BS_PUSHBUTTON | WS_TABSTOP | WS_CHILD, 48, 43, 43, 14
+END
+
+
+DEBUG DIALOG LOADONCALL MOVEABLE DISCARDABLE 22, 46, 106, 152
+CAPTION "Variables"
+STYLE WS_BORDER | WS_CAPTION | WS_DLGFRAME | WS_POPUP
+BEGIN
+           CONTROL "Days since 1900:", -1,           "static", SS_LEFT | WS_CHILD, 5, 10, 60,  8
+           CONTROL "Longitude:", -1,                 "static", SS_LEFT | WS_CHILD, 5, 25, 60,  8
+           CONTROL "Longitude of TZ:", -1,           "static", SS_LEFT | WS_CHILD, 5, 40, 60,  8
+           CONTROL "Local time:", -1,                "static", SS_LEFT | WS_CHILD, 5, 55, 60,  8
+           CONTROL "Latitude:", -1,                  "static", SS_LEFT | WS_CHILD, 5, 70, 60,  8
+           CONTROL "Siderial time (Greenwich):", -1, "static", SS_LEFT | WS_CHILD, 5, 85, 60, 18
+           CONTROL "Siderial time (local):", -1,     "static", SS_LEFT | WS_CHILD, 5, 105,60, 18
+           CONTROL "", ID_1900, "static", SS_RIGHT | WS_CHILD, 70, 10, 43, 9
+           CONTROL "", ID_DHL , "static", SS_RIGHT | WS_CHILD, 70, 25, 43, 9
+           CONTROL "", ID_DL  , "static", SS_RIGHT | WS_CHILD, 70, 40, 43, 9
+           CONTROL "", ID_DZZ , "static", SS_RIGHT | WS_CHILD, 70, 55, 43, 9
+           CONTROL "", ID_DB  , "static", SS_RIGHT | WS_CHILD, 70, 70, 43, 9
+           CONTROL "", ID_DSTG, "static", SS_RIGHT | WS_CHILD, 70, 90, 43, 9
+           CONTROL "", ID_DSTL, "static", SS_RIGHT | WS_CHILD, 70, 110,43, 9
+           CONTROL "OK", 1, "button", BS_PUSHBUTTON | WS_TABSTOP | WS_CHILD, 40, 130, 40, 14
+END
+
